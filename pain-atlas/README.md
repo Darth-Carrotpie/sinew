@@ -20,7 +20,26 @@ Use **Edit** to correct an episode. **Log again** copies all the marked views an
 
 Use **History** filters for dates, location and side before selecting **Visit report**. From other tabs the report includes all saved entries. The preview groups all angles under one numbered site and score. Exact-location text, impact, relief and notes are off by default. Turning them on can expose notes for the entire episode, including other sites. Review the content before using **Print / Save PDF** for maps or **Save text** for a message. The app sends nothing.
 
-**Anatomy** lets you follow cited links and compare two regions. The counts include both sides across all saved entries. A shared reference or a recurring pair cannot establish a common cause.
+**Anatomy** lets you follow cited links and compare two regions. The comparison shows only references linked directly from both regions. The counts include both sides across all saved entries. A shared reference or a recurring pair cannot establish a common cause.
+
+Each article lists its chapter’s review date beside its sources. **When to get help** displays its own review date. Open **About & sources** for the full list.
+
+## Summarise a selected backup locally
+
+Use **My data → Download JSON backup** and keep the file outside the repository. A backup contains the entire journal. To share only selected observations, use the filtered **Visit report** instead.
+
+With Python 3.10+ and Node.js 18+, run these commands from the Sinew plugin root. Replace BACKUP.json with the path to one selected backup. For a separate wiki, insert `--project PROJECT` before `journal`.
+
+```sh
+python -X utf8 skills/sinew/scripts/atlas.py journal "BACKUP.json"
+python -X utf8 skills/sinew/scripts/atlas.py journal "BACKUP.json" --from 2026-01-01 --to 2026-01-31 --region knee --side Left
+```
+
+The optional dates include both endpoints in local time. Use a region ID from `atlas.py find` and the patient’s side (`Left`, `Right` or `Centre`). Add `--json` for structured output.
+
+The command validates the selected file, applies the filters and prints a summary without saving anything. Entries, recorded days and numbered spots have separate totals. Location, symptom and activity counts each count an item once per matching entry. A spot seen from several angles counts once. The trend shows the highest matching rating in each of the latest 20 matching entries, oldest first. Zero is a score. Missing days stay unknown.
+
+The summary excludes record IDs, map coordinates, exact-location text, notes, impact and relief. Times and symptom counts can still be sensitive. Review the output before sharing it.
 
 ## Storage and upgrades
 

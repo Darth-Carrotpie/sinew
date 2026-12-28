@@ -131,6 +131,8 @@ const AtlasEngine = (() => {
       .filter(r=>r.spots.length).sort((a,b)=>b.when.localeCompare(a.when));
   }
   const peak = row => Math.max(...row.spots.map(p=>p.score));
+  // select() returns newest first. Show the most recent observations in time order.
+  const peakSeries = rows => rows.slice(0,20).reverse().map(r=>({when:r.when,peak:peak(r)}));
   function counts(rows,items) {
     const tally = new Map();
     for (const row of rows) for (const item of new Set(items(row))) tally.set(item,(tally.get(item)||0)+1);
@@ -142,6 +144,6 @@ const AtlasEngine = (() => {
     if (keys.length<2) return [];
     return nodes[keys[0]].links.filter(k=>keys.slice(1).every(id=>nodes[id].links.includes(k)));
   }
-  return {qualities,activities,durations,sides,sideOptions,views,profile,camera,landmark,markOK,single,setMark,removeMark,timeOK,validate,encode,decode,merge,place,locate,select,peak,counts,common};
+  return {qualities,activities,durations,sides,sideOptions,views,profile,camera,landmark,markOK,single,setMark,removeMark,timeOK,validate,encode,decode,merge,place,locate,select,peak,peakSeries,counts,common};
 })();
 if (typeof module !== 'undefined') module.exports = AtlasEngine;

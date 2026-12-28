@@ -1,4 +1,5 @@
 """Sinew repository, wiki and publication checks. No external packages or network."""
+from itertools import combinations
 import json
 from pathlib import Path
 import re
@@ -9,6 +10,9 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "skills/sinew/scripts/atlas.py"
+sys.path.insert(0, str(SCRIPT.parent))
+import atlas
+sys.path.pop(0)
 
 
 def run(*args, expect_ok=True):
@@ -54,6 +58,59 @@ class TestBodyWiki(unittest.TestCase):
         self.assertIn("lumbar [Region]", run("find", "lower back"))
         self.assertIn("l5 [Spinal root]", run("connect", "lumbar", "foot"))
         self.assertIn("https://", run("show", "l5", "fibular"))
+
+    def test_connections_match_pain_atlas_for_every_region_pair(self):
+        nodes = atlas.load()[0]["nodes"]
+        regions = [key for key, node in nodes.items() if node["type"] == "Region"]
+        cases = list(combinations(regions, 2))
+        cases += [("knee", "knee"), ("foot", "lumbar", "foot"), ("shin", "foot", "lumbar")]
+        # Compare actual implementations in one process per runtime, including display order.
+        script = """
+          const E = require('./skills/sinew/assets/engine.js');
+          const {nodes,cases} = JSON.parse(require('node:fs').readFileSync(0,'utf8'));
+          console.log(JSON.stringify(cases.map(ids=>E.common(nodes,ids))));
+        """
+        result = subprocess.run(["node", "-e", script], cwd=ROOT, check=True,
+                                input=json.dumps({"nodes": nodes, "cases": cases}),
+                                encoding="utf-8", capture_output=True)
+        for ids, expected in zip(cases, json.loads(result.stdout), strict=True):
+            with self.subTest(ids=ids):
+                self.assertEqual(atlas.common(nodes, ids), expected)
+        self.assertIn("No shared reference", run("connect", "hip", "foot"))
+        self.assertNotIn("stressinjury [Pattern]", run("connect", "shin", "foot"))
+        self.assertIn("distinct", run("connect", "knee", "knee", expect_ok=False))
+
+    def test_one_review_does_not_redate_other_chapters(self):
+        with tempfile.TemporaryDirectory() as d:
+            project = Path(d)
+            run("seed", project)
+            html = project / "pain-atlas/index.html"
+
+            def bundle():
+                raw = html.read_text(encoding="utf-8").split('<script id="data" type="application/json">')[1]
+                return json.loads(raw.split("</script>")[0])
+
+            before = bundle()["chapters"]
+            chapter = project / "wiki/anatomy/roots.md"
+            original = chapter.read_text(encoding="utf-8")
+            old = "> Updated: " + before["roots"]["reviewed"]
+            chapter.write_text(original.replace(old, "> Updated: 2030-03-10"), encoding="utf-8")
+            self.assertIn("Stale", run("--project", project, "check", expect_ok=False))
+            run("--project", project, "build")
+            self.assertIn("Reviewed 2030-03-10 · wiki/anatomy/roots.md", run("--project", project, "check"))
+            after = bundle()
+            self.assertNotIn("reviewed", after)
+            self.assertEqual(set(after["chapters"]), {*atlas.GROUPS, "safety"})
+            self.assertEqual(after["nodes"]["l5"]["chapter"], "roots")
+            before["roots"]["reviewed"] = "2030-03-10"
+            self.assertEqual(after["chapters"], before)
+            self.assertIn("2030-03-10", run("--project", project, "show", "l5"))
+            self.assertNotIn("2030-03-10", run("--project", project, "show", "foot"))
+            valid = html.read_bytes()
+            for bad in ["", "> Updated: 2026-02-29", old + "\n" + old]:
+                chapter.write_text(original.replace(old, bad), encoding="utf-8")
+                self.assertIn("roots.md", run("--project", project, "build", expect_ok=False))
+                self.assertEqual(html.read_bytes(), valid)
 
     def test_seed_preserves_existing_work_and_changes_flow_to_html(self):
         with tempfile.TemporaryDirectory() as d:

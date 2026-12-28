@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "sinew",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "MIT",
   "extensions": {
     "com.openai": {
@@ -15,8 +15,9 @@
         "composerIcon": "./assets/icon.png",
         "logo": "./assets/icon.png",
         "defaultPrompt": [
-          "Build a cited human body wiki for this project.",
-          "Compare the structures linking the lower back and foot."
+          "Compare the structures linking the lower back and foot.",
+          "Check the wiki's sources and report gaps.",
+          "Summarise the Pain Atlas export I select for a visit."
         ]
       }
     }

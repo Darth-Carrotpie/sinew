@@ -4,6 +4,21 @@
 
 Sinew helps a person trace what connects two parts of the body and what a clinician might examine. Its deliverables are editable, cited Markdown chapters. The offline journal uses those same pages. A change to a chapter flows into the next build.
 
+## Pain Atlas quickstart
+
+Open [pain-atlas/index.html](pain-atlas/index.html) in your browser. If you’re on GitHub, download the file first. Pain Atlas works offline without a plugin or server.
+
+1. In **Log pain**, tap where it hurts on the body map or choose **Add by name**. Check the suggested region. Left and right refer to your own body.
+2. Rate the spot from **0** (no pain) to **10** (worst possible). You can also record how it felt and what you were doing.
+3. Choose **Same spot** and tap another view to keep the same number and rating. Use **New spot** to rate a different location.
+4. Check the date and time, then choose **Save entry**. Your entry appears in **History**.
+
+Entries stay in this browser and are unencrypted. See the [journal guide](pain-atlas/README.md) for backups and visit reports.
+
+![Pain Atlas showing spot 1 on the left knee in both front and back views, with 6/10, Aching and Walking selected](assets/pain-selector.png)
+
+*In this mock entry, the front and back pins share one rating of 6/10 for an aching left knee.*
+
 ## Explore the wiki
 
 | Start with | Follow the links to |
@@ -15,27 +30,33 @@ Sinew helps a person trace what connects two parts of the body and what a clinic
 
 For example, start at the [foot](wiki/anatomy/regions.md#foot). Follow [L5](wiki/anatomy/roots.md#l5) and the [common fibular nerve](wiki/anatomy/nerves.md#fibular), then read about [what an examination can distinguish](wiki/anatomy/patterns.md#footdrop). Shared references suggest questions for a visit. They cannot establish a diagnosis.
 
-## Install from a local checkout
+## Install from GitHub
 
-The repository is a single-plugin marketplace. Its marketplace ID is `sinew-marketplace` and the plugin and skill are both `sinew`. Use the absolute path to the checkout in place of PATH_TO_SINEW. The commands below run in a terminal.
+Run the commands for your CLI in a terminal. The first adds [Darth-Carrotpie/sinew](https://github.com/Darth-Carrotpie/sinew) as `sinew-marketplace`. The second installs the `sinew` plugin.
 
-**Claude Code**
+**[Claude Code](https://code.claude.com/docs/en/plugins/install)**
 
 ```sh
-claude plugin marketplace add PATH_TO_SINEW
+claude plugin marketplace add Darth-Carrotpie/sinew
 claude plugin install sinew@sinew-marketplace
 ```
 
-**Codex CLI**
+Inside Claude Code, you can instead run `/plugin marketplace add Darth-Carrotpie/sinew` followed by `/plugin install sinew@sinew-marketplace`.
+
+**[Codex CLI](https://developers.openai.com/codex/cli/reference/#codex-plugin)**
 
 ```sh
-codex plugin marketplace add PATH_TO_SINEW
+codex plugin marketplace add Darth-Carrotpie/sinew
 codex plugin add sinew@sinew-marketplace
 ```
 
-After hosting on GitHub, replace PATH_TO_SINEW with `OWNER/sinew`. Once installed, open the destination project and ask Claude Code with `/sinew:sinew` or Codex with `$sinew`. See [Claude’s marketplace guide](https://code.claude.com/docs/en/plugin-marketplaces) and [OpenAI’s plugin guide](https://developers.openai.com/plugins/build/plugins).
+To install from a local checkout, replace `Darth-Carrotpie/sinew` in the `marketplace add` command with the absolute path to the checkout. The second command stays the same.
 
 ## Example requests
+
+Start a new session in your project. In Claude Code, prefix your request with `/sinew:sinew`. In Codex, type `$sinew` and select the Sinew skill (`sinew:sinew`).
+
+Questions, research, audits and journal reviews are read-only by default. Ask explicitly to create or update a wiki, rebuild the journal or save a report.
 
 - “Start a human body wiki in this project. Keep the existing research and add links to the anatomy chapters.”
 - “Compare knee pain with pain referred from the hip. Cite the wiki and tell me what an examination could clarify.”
@@ -46,12 +67,18 @@ After hosting on GitHub, replace PATH_TO_SINEW with `OWNER/sinew`. Once installe
 
 The [skill](skills/sinew/SKILL.md) follows the [LLM-wiki](https://github.com/Darth-Carrotpie/karpathy-llm-wiki) convention of keeping source records, compiled chapters, a linked index and an operation log. Sinew works on its own. [Maintenance guide](skills/sinew/references/maintaining.md) · [Journal guide](pain-atlas/README.md)
 
-From this repository root, use Python 3.10+ and its standard library.
+Use Python 3.10+ from the repository root. These commands are read-only. `connect` follows the same direct links as Pain Atlas. `show` includes chapter anchors, review dates and sources. `check` reports each chapter’s review date and flags stale HTML.
 
 ```sh
 python -X utf8 skills/sinew/scripts/atlas.py find "lower back"
 python -X utf8 skills/sinew/scripts/atlas.py connect lumbar foot
 python -X utf8 skills/sinew/scripts/atlas.py show l5 fibular
+python -X utf8 skills/sinew/scripts/atlas.py check
+```
+
+After editing the chapters, rebuild and verify the standalone journal.
+
+```sh
 python -X utf8 skills/sinew/scripts/atlas.py build
 python -X utf8 skills/sinew/scripts/atlas.py check
 ```
@@ -64,15 +91,27 @@ python -X utf8 skills/sinew/scripts/atlas.py --project PROJECT build
 python -X utf8 skills/sinew/scripts/atlas.py --project PROJECT check
 ```
 
+### Summarise a journal
+
+The optional `journal` command uses Node.js 18+ to run Pain Atlas’s own backup reader. Replace BACKUP.json with a selected local export. Omit the filters to summarise the whole file.
+
+```sh
+python -X utf8 skills/sinew/scripts/atlas.py journal "BACKUP.json" --region knee --side Left
+```
+
+The command prints a visit summary, counts and a chronological trend without writing files or including free text. See the [journal guide](pain-atlas/README.md) for date filters, JSON output and privacy limits.
+
 ### Test a change
 
 Run `python -B -m unittest discover -s tests` and `node --test tests/engine.test.cjs` with Node 18+. Open the HTML offline and check the [four-view workflow](pain-atlas/README.md). For plugin changes validate with `claude plugin validate . --strict` and test both marketplace installs in clean profiles. Keep the version in [plugin.json](plugin.json) and [.claude-plugin/plugin.json](.claude-plugin/plugin.json) in sync for releases.
 
-The optional `node tests/browser.cjs` integration test uses `playwright-core` and an installed Chrome, or a Chromium browser selected through `BROWSER_PATH`. It uses synthetic records in an isolated offline context and checks that old entries upgrade correctly, four views share one score and opposite knees stay distinct.
+The [skill behaviour checks](tests/skill-evals.md) use a disposable project and synthetic export to test a fresh session’s handling of citations, privacy, ambiguous requests and read-only audits.
+
+The optional `node tests/browser.cjs` integration test uses `playwright-core` and an installed Chrome, or a Chromium browser selected through `BROWSER_PATH`. It checks chapter dates, comparisons, trends, old entries, four-view scoring and patient side in an isolated offline context.
 
 ## Scope and distribution
 
-Reviewed 28 December 2026. A targeted review of adult anatomy texts, peer-reviewed clinical reviews, studies and guidelines informs these chapters. The initial edition groups smaller bones, nerves and related joints. It is not exhaustive or clinically validated. Verify care guidance for your setting. The app runs offline and opens external citations only when selected.
+See the [wiki index](wiki/index.md) for each chapter’s review date. A targeted review of adult anatomy texts, peer-reviewed clinical reviews, studies and guidelines informs these chapters. The initial edition groups smaller bones, nerves and related joints. It is not exhaustive or clinically validated. Verify care guidance for your setting. The app runs offline and opens external citations only when selected.
 
 Keep journal exports, patient information and private Git history outside this repository. The bundled body outline was adapted from the originating health project's symptom chart. The profiles are original schematic drawings.
 

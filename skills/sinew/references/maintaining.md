@@ -2,6 +2,8 @@
 
 ## What to deliver
 
+Use this workflow for requested wiki changes. For research or audits alone, report findings in chat without writing or rebuilding.
+
 Edit the affected chapters in `wiki/anatomy/`. Preserve a dated evidence trail in `raw/anatomy/`, a navigable `wiki/index.md` and an operation entry in `wiki/log.md`. The [bundled chapters](../../../wiki/index.md) demonstrate the format. A project may also have its own narrative pages alongside these chapters. The compiler reads only regions, bones, joints, nerves, roots, terms, patterns, assessments and safety.
 
 ### Evidence
@@ -24,7 +26,9 @@ Use level-two urgency headings and one bullet per warning in [safety](../../../w
 
 ### Finish
 
-Update the chapter’s review date and index summary. Add a brief dated log entry pointing to source records and the reason for the change. Follow the project’s existing wiki conventions. With karpathy-llm-wiki, publish index changes via its snapshot helper and append through its log helper. Never replace a live shared index with a stale copy.
+Each chapter has one `> Updated: YYYY-MM-DD` line for its last evidence review. Advance it only for a chapter you reviewed. Keep its index date and summary in sync. Formatting, link repairs and HTML builds alone leave review dates unchanged. Record the scope of partial reviews in the log.
+
+Add a brief dated log entry pointing to source records and the reason for the change. Follow the project’s existing wiki conventions. With karpathy-llm-wiki, publish index changes via its snapshot helper and append through its log helper. Never replace a live shared index with a stale copy.
 
 Run the following from the plugin root. For its own checkout omit `--project PROJECT`.
 

@@ -12,7 +12,12 @@
 <header><div class="wrap top">
   <div class="brand"><svg viewBox="0 0 42 42" width="38" height="38" aria-hidden="true"><g fill="currentColor"><path id="petal" d="M18 18C7 17 5 10 7 3c10 0 14 6 11 15Z"/><use href="#petal" transform="rotate(90 21 21)"/><use href="#petal" transform="rotate(180 21 21)"/><use href="#petal" transform="rotate(270 21 21)"/><circle cx="21" cy="21" r="3.1"/></g></svg>Pain Atlas</div>
   <nav aria-label="Main"><button data-page="entry" aria-current="page"><i data-icon="crosshair"></i>Log pain</button><button data-page="history"><i data-icon="history"></i>History <span id="count" hidden></span></button><button data-page="atlas"><i data-icon="book"></i>Anatomy</button></nav>
-  <div class="actions"><button id="backup" class="quiet" title="Backup, restore and local storage"><i data-icon="data"></i><span>My data</span></button><button id="report" class="outline"><i data-icon="file"></i>Visit report</button></div>
+  <div class="actions"><button id="backup" class="quiet" title="Backup, restore and local storage"><i data-icon="data"></i><span>My data</span></button><button id="report" class="outline"><i data-icon="file"></i><span>Visit report</span></button>
+    <div class="seg" id="language" role="group" aria-label="Language">
+      <button type="button" lang="en" aria-label="English" title="English" aria-pressed="true">EN</button>
+      <button type="button" lang="lt" aria-label="Lietuvių" title="Lietuvių" aria-pressed="false">LT</button>
+    </div>
+  </div>
 </div></header>
 <main class="wrap" id="main">
   <noscript>Open this file in a browser with JavaScript enabled. It works offline.</noscript>

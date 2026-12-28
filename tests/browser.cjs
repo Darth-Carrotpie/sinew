@@ -27,6 +27,27 @@ async function test(){
     const state = ()=>page.evaluate(()=>JSON.parse(localStorage.getItem('pain-atlas-v1')));
     const journal = process.argv[2] || path.join(__dirname,'../pain-atlas/index.html');
     await page.goto(pathToFileURL(path.resolve(journal)).href);
+    const chapters=await page.locator('#data').evaluate(el=>JSON.parse(el.textContent).chapters);
+    await button('About & sources').click();
+    assert.deepEqual(await page.locator('.reviews dt').allTextContents(),Object.values(chapters).map(c=>c.title));
+    assert.deepEqual(await page.locator('.reviews time').allTextContents(),Object.values(chapters).map(c=>c.reviewed));
+    await page.setViewportSize({width:320,height:820});
+    assert.ok(await page.locator('.reviews').evaluate(el=>el.scrollWidth<=el.clientWidth));
+    await button('Close').click();
+    await page.setViewportSize({width:1366,height:840});
+    await button('When to get help').click();
+    assert.equal(await page.locator('#dialog time').textContent(),chapters.safety.reviewed);
+    await button('Close').click();
+    await button('Anatomy').click();
+    await page.locator('#compare summary').click();
+    await page.locator('#regionOne').selectOption('hip');
+    await page.locator('#regionTwo').selectOption('foot');
+    assert.equal(await page.locator('#comparison .itemlink').count(),0);
+    await page.locator('#regionOne').selectOption('lumbar');
+    await page.locator('#comparison [data-node="l5"]').click();
+    assert.equal(await page.locator('#article time').textContent(),chapters.roots.reviewed);
+    assert.ok((await page.locator('#article .sources').innerText()).includes(chapters.roots.title));
+    assert.ok(await page.locator('#article .sources a').count());
     const original = {
       id:'test-0001',when:'2024-02-29T13:02',duration:'Ongoing',activities:['Walking'],
       impact:'',relief:'',notes:'private synthetic text',
@@ -36,6 +57,8 @@ async function test(){
       JSON.stringify({format:'pain-atlas/1',entries:[entry]})),original);
     await page.reload();
     await page.locator('[data-page=history]').click();
+    assert.equal(await page.locator('.trend circle').count(),1);
+    assert.ok((await page.locator('.trend title').textContent()).endsWith('4/10'));
     await button('Edit').click();
     await button('Same spot').click();
     await tap('back',42,565);
@@ -88,7 +111,7 @@ async function test(){
     assert.equal(spots[1].side,'Right');
     assert.equal(spots[1].marks.length,1);
     assert.deepEqual(errors,[]);
-    console.log('Passed offline migration, four views, patient side, editing, reload, report and mobile layout.');
+    console.log('Passed review dates, shared references, migration, trends, four views, patient side, editing, report and mobile layout.');
   } finally {await browser.close()}
 }
 test().catch(error=>{console.error(error);process.exitCode=1});
