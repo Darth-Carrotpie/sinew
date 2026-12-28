@@ -74,4 +74,8 @@ The optional `node tests/browser.cjs` integration test uses `playwright-core` an
 
 Reviewed 28 December 2026. A targeted review of adult anatomy texts, peer-reviewed clinical reviews, studies and guidelines informs these chapters. The initial edition groups smaller bones, nerves and related joints. It is not exhaustive or clinically validated. Verify care guidance for your setting. The app runs offline and opens external citations only when selected.
 
-Keep journal exports, patient information and private Git history outside this repository. The bundled body outline was adapted from the originating health project's symptom chart. The profiles are original schematic drawings. Before public distribution, review rights to all included material and choose a [license](LICENSE).
+Keep journal exports, patient information and private Git history outside this repository. The bundled body outline was adapted from the originating health project's symptom chart. The profiles are original schematic drawings.
+
+## License
+
+Sinew is available under the [MIT License](LICENSE). The standalone Pain Atlas HTML includes the same notice. Linked publications and attributed excerpts remain subject to their respective owners’ terms.

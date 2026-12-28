@@ -1,6 +1,7 @@
 {
   "name": "sinew",
   "version": "0.1.0",
+  "license": "MIT",
   "description": "Maintain a cited human anatomy wiki, trace connections between body regions, and record pain from several angles in an offline journal.",
   "author": {
     "name": "Darth-Carrotpie"

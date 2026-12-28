@@ -32,6 +32,9 @@ class TestBodyWiki(unittest.TestCase):
         self.assertEqual({a["name"], b["name"], claude["plugins"][0]["name"],
                           codex["plugins"][0]["name"]}, {"sinew"})
         self.assertEqual(a["version"], b["version"])
+        self.assertEqual({a["license"], b["license"]}, {"MIT"})
+        notice = (ROOT / "LICENSE").read_text(encoding="utf-8").strip()
+        self.assertIn(notice, (ROOT / "pain-atlas/index.html").read_text(encoding="utf-8"))
         self.assertIn("name: sinew", (ROOT / "skills/sinew/SKILL.md").read_text(encoding="utf-8"))
 
     def test_local_links(self):

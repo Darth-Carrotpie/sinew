@@ -141,7 +141,9 @@ def compile_html(data):
         else:
             content = (ASSETS / name).read_text(encoding="utf-8")
         html = html.replace(marker, content)
-    return html
+    # The offline journal can be shared as a single file outside the repository.
+    notice = (ROOT / "LICENSE").read_text(encoding="utf-8").strip()
+    return html.rstrip() + "\n<!--\n" + notice + "\n-->\n"
 
 
 def fold(value):
