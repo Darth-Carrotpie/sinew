@@ -1,0 +1,20 @@
+{
+  "name": "sinew-marketplace",
+  "interface": {
+    "displayName": "Sinew"
+  },
+  "plugins": [
+    {
+      "name": "sinew",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

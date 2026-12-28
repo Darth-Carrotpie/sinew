@@ -1,0 +1,14 @@
+# Health observations do not belong in this public project
+pain-atlas-*.json
+visit-report-*.txt
+*.pdf
+*.zip
+private/
+records/
+*.local.*
+__pycache__/
+node_modules/
+.test-work/
+.env
+.DS_Store
+Thumbs.db

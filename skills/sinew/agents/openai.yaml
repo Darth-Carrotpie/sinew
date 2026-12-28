@@ -1,0 +1,4 @@
+interface:
+  display_name: "Sinew"
+  short_description: "Maintain a human anatomy wiki and explore pain maps"
+  default_prompt: "Use $sinew to trace the anatomy behind this question, verify sources and update the relevant body wiki pages."

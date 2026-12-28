@@ -1,0 +1,1204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Pain Atlas · Personal symptom journal</title>
+<style>*{box-sizing:border-box}
+:root{color-scheme:light;--text:#192f34;--muted:#607377;--green:#006f62;--ink:#055b52;--accent:#0f8272;--line:#dce4e2;--pale:#e5f4ef;--bg:#f4f7f6;--shadow:0 2px 4px #163a3106;--r:18px}
+body{margin:0;color:var(--text);background:var(--bg);font:15px/1.5 "Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button,summary{cursor:pointer;touch-action:manipulation}
+button,.link,summary,.brand,.lock,.row,.top,.actions,nav,.pagehead,.mapbar,.ends,.savebar,footer,.search{display:flex;align-items:center}
+button{border:0;background:none;justify-content:center;gap:8px;font-size:14px;font-weight:600;line-height:1.28;border-radius:10px;padding:10px 14px;transition:background .15s,box-shadow .15s}
+button:hover,summary:hover{background:#edf4f2}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.5;pointer-events:none}
+a,.link{color:var(--green);font-weight:600;text-underline-offset:3px}
+a{overflow-wrap:anywhere}
+:focus-visible{outline:3px solid #26988a;outline-offset:3px}
+[hidden],#print{display:none!important}
+small,.small{font-size:13px}
+.subtle,.ends,.lock,footer{color:var(--muted)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.ico{width:18px;height:18px;flex:none;vertical-align:middle}
+h1,h2,h3,p,h4{margin:0}
+h1{font-size:clamp(28px,2.4vw,36px);line-height:1.2;letter-spacing:-.043em;font-weight:675;outline:none!important}
+h2{font-size:21px;letter-spacing:-.03em;line-height:1.28;font-weight:650}
+h3,label,.label{font-weight:620;font-size:14px}
+h4{font-size:16px}
+.wrap{width:min(1190px,93%);margin:auto}
+header{background:white;border-bottom:1px solid var(--line)}
+.top{height:74px;gap:clamp(24px,6vw,96px)}
+.brand{gap:9px;font-size:22px;letter-spacing:-.95px;font-weight:700;white-space:nowrap}
+.brand svg{color:var(--accent);transform:rotate(12deg)}
+nav{gap:22px;height:100%}
+nav button{height:100%;border-radius:0;color:var(--muted);padding:3px 4px 0;border-bottom:3px solid transparent;font-size:15px}
+nav button:hover{background:none;color:var(--ink)}
+nav [aria-current]{color:var(--green);border-color:var(--green)}
+#count{min-width:20px;padding:2px 6px;font-size:11px;background:var(--pale);color:var(--ink);border-radius:18px}
+.actions{margin-left:auto;gap:10px}
+.outline{border:1px solid #becfcb;background:#fff;color:var(--text);box-shadow:0 1px 2px #1231}
+.quiet{color:#506568}
+.primary{background:var(--green);color:white;min-height:44px;box-shadow:0 2px 4px #14483b15}
+.primary:hover{background:var(--ink)}
+.danger{color:#9e3f2a}
+button.danger:hover{background:#fcece5}
+.pagehead,.row,.mapbar,.ends,footer{justify-content:space-between;gap:12px}
+.pagehead{margin:29px 0 23px;align-items:center}
+.pagehead p{color:var(--muted);margin-top:5px;font-size:15px}
+.help{color:#9b4c32;background:#fff8f1;border:1px solid #eedbcc;font-size:13px;border-radius:24px;padding:9px 14px}
+.help:hover{background:#ffead8}
+.card{background:white;border-radius:var(--r);border:1px solid var(--line);box-shadow:var(--shadow);min-width:0}
+#form{display:grid;grid-template-columns:1.04fr 1fr;gap:22px;align-items:start}
+.mapcard{overflow:hidden}
+.maphead{padding:18px 23px}
+.seg{display:flex;gap:2px;padding:3px;border-radius:10px;background:#eff3f2}
+.seg button{font-size:13px;border-radius:8px;padding:7px 11px;color:var(--muted);white-space:nowrap}
+.maphead,.anglebar .row{flex-wrap:wrap}
+.anglebar{padding:10px 20px 12px;border-top:1px solid var(--line);background:#fafcfb}
+.anglebar.linking{background:#e8f6f1}
+#currentLocation{font-size:14px;font-weight:650;color:var(--ink)}
+.anglebar .row{gap:7px}
+.anglebar .seg{background:#e0ede8}
+#angleHint{margin-top:5px;color:#465f5c}
+#markedViews{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#markedViews span{display:inline-flex;background:white;border-radius:9px;border:1px dashed #85afa7;overflow:hidden}
+#markedViews .mapped{border:1px solid #aaced0}
+#markedViews button{padding:5px 8px;gap:4px;font-size:12px;border-radius:0;min-height:28px}
+#markedViews .ico{width:13px;height:13px}
+#markedViews button[data-drop-view]{padding:4px 6px;border-left:1px solid #d5e5e2}
+.profile .direction{width:auto;padding-inline:5px;font-size:10px}
+#map.allangles{flex-wrap:wrap;row-gap:14px}
+#map.allangles .figure:nth-child(3):before{content:none}
+#map.allangles svg.body{max-height:308px}
+.seg button[aria-pressed=true]{background:white;box-shadow:0 1px 3px #162d2330;color:var(--ink)}
+#map{display:flex;position:relative;justify-content:center;gap:2%;background-color:#f6faf9;background-image:radial-gradient(#d5e4de 0.8px,transparent 1px);background-size:17px 17px;border-block:1px solid #e4edea;padding:20px 10px 16px}
+.figure{position:relative;width:49%;display:flex;flex-direction:column;align-items:center;min-width:0}
+.figure+ .figure:before{content:'';position:absolute;left:-2%;height:90%;top:5%;border-left:1px dashed #cbdcd7}
+.figure svg.body{display:block;width:100%;height:auto;max-height:474px;user-select:none;overflow:visible}
+#map.single .figure{width:min(82%,420px)}
+#map.single svg.body{max-height:720px}
+.figure figcaption{font-size:14px;font-weight:650;letter-spacing:.01em;color:#334f50;line-height:24px;margin:0 0 11px;background:#ffffffc9;border:1px solid #dfe9e6;border-radius:25px;padding:1px 17px}
+.direction{position:absolute;top:17%;font-size:12px;color:#577a74;font-weight:600;width:24px;height:24px;text-align:center;line-height:23px;border:1px solid #dae7e3;background:#fff;border-radius:50%}
+.direction.left{left:10%}.direction.right{right:10%}
+.hit{cursor:crosshair;touch-action:manipulation}
+.pin{cursor:pointer;pointer-events:all}
+.pin text{pointer-events:none}
+.pin.through,.pin.through *,#toast{pointer-events:none}
+.pin:hover circle{stroke:#063d39}
+.mapbar{padding:11px 20px;min-height:58px;font-size:14px;color:var(--muted)}
+.link{padding:6px;min-height:30px}
+#spots:not(:empty){border-top:1px solid var(--line);padding:14px 18px}
+.pinrow{display:flex;gap:4px;padding:5px 6px;margin-bottom:5px;border:1px solid var(--line);border-radius:11px;align-items:center}
+.pinrow.chosen{border-color:#6ab2a6;background:#ecf8f4}
+.pinrow .selection{flex:1;justify-content:flex-start;padding:4px;text-align:left;overflow-wrap:anywhere}
+.pinrow .num{margin-left:auto;white-space:nowrap}
+.badge{flex:none;display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 5px;color:white;font-size:12px;font-weight:650;border-radius:50%;background:var(--green)}
+.square{height:34px;width:34px;padding:0}
+.details{padding:24px 26px 18px}
+.fields{display:grid;gap:12px}
+.when{grid-template-columns:1.17fr 1fr 1.1fr;margin-top:16px}
+label{display:block;min-width:0}
+input,textarea,select{margin:6px 0 0;border:1px solid #cedad8;background:white;border-radius:9px;padding:9px 10px;font-size:14px;min-width:0;width:100%;font-weight:400;line-height:1.3;min-height:41px}
+input[type=date],input[type=time]{padding-inline:8px}
+textarea{resize:vertical;min-height:80px}
+.divider{height:1px;background:#e6ecea;margin:19px 0}
+#scores{display:grid;grid-template-columns:repeat(11,1fr);gap:5px;margin:12px 0 5px}
+#scores button{background:var(--tint);color:var(--tone);font-size:15px;position:relative;padding:0;height:40px;border-radius:9px;border:1px solid #00000005}
+#scores button:hover{box-shadow:0 0 0 2px var(--tone)}
+#scores button[aria-pressed=true]{color:white;background:var(--tone);outline:2px solid var(--tone);outline-offset:1px}
+.ends{font-size:12px;margin-bottom:15px}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.chips button,.token{border:1px solid #d6dfdd;border-radius:30px;background:white;padding:7px 13px;font-size:13px;font-weight:500;min-height:32px}
+.chips button:hover{border-color:var(--green)}
+.chips [aria-pressed=true],.token{background:#e5f5ef;color:#006653;border-color:#70b9a7}
+.token{display:inline-block;margin:2px 4px 2px 0;padding:4px 10px;min-height:0}
+.chips button[aria-pressed=true]{box-shadow:inset 0 0 0 .45px var(--green)}
+details{margin:17px 0}
+summary{padding:9px 0;gap:8px;list-style:none;border-radius:6px;font-size:14px;color:#486360;font-weight:570}
+summary::-webkit-details-marker{display:none}
+summary svg:last-child{margin-left:auto;transition:transform .15s}
+details[open] summary svg:last-child{transform:rotate(180deg)}
+details .fields{padding-top:8px}
+.savebar{gap:12px}
+.savebar .primary{flex:1;font-size:15px;min-height:46px}
+.lock{gap:6px;justify-content:center;margin-top:12px;font-size:12px}
+.lock .ico{width:14px;height:14px}
+footer{padding:24px 2px 32px;font-size:13px}
+footer button{font-size:13px;white-space:nowrap}
+.warning{padding:13px 15px;border:1px solid #f0c2ae;background:#fff2e9;border-radius:10px;color:#903825;margin:12px 0;font-size:14px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#173b36;color:white;border:1px solid #4f746b;border-radius:12px;box-shadow:0 6px 20px #0001;padding:13px 22px;max-width:min(96vw,600px);z-index:5}
+dialog{border:none;border-radius:20px;box-shadow:0 20px 70px #112c3440;color:var(--text);width:min(560px,94vw);padding:0;max-height:90dvh}
+dialog.wide{width:min(860px,95vw)}
+dialog::backdrop{background:#10272965;backdrop-filter:blur(3px)}
+.dhead{padding:18px 24px;border-bottom:1px solid var(--line);position:sticky;top:0;background:white;z-index:2}
+.dialogcontent{padding:22px 24px;overflow-wrap:anywhere}
+.dialogcontent p+p,.card p+p{margin-top:10px}
+.dialogcontent h3,.story h3,#article h3{margin:20px 0 7px;font-size:16px}
+.dialogcontent h3:first-child{margin-top:0}
+.dialogcontent label,.dialogcontent .fields,.dialogcontent .actions{margin-top:14px}
+.dialogcontent .fields label{margin:0}
+.dialogcontent .actions,.actions.wraprow{flex-wrap:wrap;justify-content:flex-end}
+.dialogcontent .actions button{flex-grow:1}
+.dialogcontent .buttonstack{display:grid;gap:12px;margin:18px 0}
+.sources{font-size:13px;line-height:1.75;color:#596e68}
+.sources a{display:inline}
+ul{padding-left:22px}
+li{margin:8px 0}
+.related{padding:20px 24px;margin-top:18px}
+.related h3{font-size:17px}
+.related p,.articletext{margin-top:9px}
+.filters{grid-template-columns:1fr 1fr 1.4fr 1fr auto;align-items:end;padding:18px 20px}
+.empty{margin-top:18px;text-align:center;padding:56px 20px}
+.empty .ico{width:30px;height:30px;color:var(--green)}
+.empty p{margin:8px 0 18px}
+.empty button{margin:auto}
+.historygrid{display:grid;grid-template-columns:1.2fr 1fr;gap:18px;margin-top:18px}
+.historygrid .card,.story,.atlas .card{padding:22px}
+.story{overflow-wrap:anywhere;margin-top:14px}
+.story h2{font-size:18px}
+.story .row{flex-wrap:wrap}
+.pill{display:inline-block;font-size:13px;font-weight:650;color:var(--ink);border-radius:8px;padding:5px 9px;background:var(--pale)}
+.trend{width:100%;height:auto;max-height:180px;display:block;margin:10px auto}
+.sparkstats{display:flex;flex-wrap:wrap;gap:14px;margin:12px 0;color:var(--muted)}
+.spotline{margin:12px 0;display:flex;gap:10px;align-items:baseline}
+.spotline .badge{align-self:flex-start}
+.spotline>div{flex:1}
+.prose{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;margin:10px 0}
+.bar{margin:12px 0;font-size:14px}
+.bar>div:last-child{height:5px;border-radius:5px;background:#edf3f2;margin-top:5px;overflow:hidden}
+.bar>div:last-child b{display:block;background:var(--accent);height:100%;border-radius:5px}
+.compare{padding:18px 22px;margin-bottom:16px}
+.compare .fields{grid-template-columns:1fr 1fr;gap:14px}
+.compare .connect-result{margin-top:12px}
+.compare summary{padding:0}
+.compare p{margin:8px 0}
+.compare details{margin:0}
+.compare .itemlink{justify-content:flex-start;padding:8px 0;color:var(--ink)}
+.compare .itemlink:hover{text-decoration:underline;background:none}
+#caution{margin:0 16px 14px}
+#caution button{padding:0;display:inline;color:#842a20;text-decoration:underline}
+.story .chips + .subtle{margin-top:10px}
+.spotline strong{font-weight:650}
+.minimap svg{min-height:0}
+.pinrow .selection{min-width:0}
+.pinrow .selection>span:nth-child(2){min-width:0}
+.pinrow .num{flex-shrink:0}
+.story .storymap,.reportrow{display:grid;grid-template-columns:190px 1fr;gap:22px;align-items:center}
+.minimap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:#f4f8f6;padding:8px;gap:6px;border-radius:12px;align-self:start;margin:12px 0}
+.minimap .figure{min-width:0;width:100%}
+.minimap .figure:only-child{grid-column:span 2;justify-self:center;width:58%}
+.minimap .figure:nth-child(3):before{content:none}
+.minimap figcaption{font-size:11px;line-height:1.4;padding:1px 5px;margin:0 0 2px}
+.minimap .pin{cursor:default}
+.story .actions{margin-top:14px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px}
+.atlas{display:grid;grid-template-columns:minmax(285px,35%) 1fr;gap:20px;align-items:start}
+.search{position:relative}
+.search input{padding-left:38px;margin:0}
+.search svg{position:absolute;left:11px;color:var(--muted)}
+#category{margin:12px 0}
+#matches{margin-top:10px;max-height:52vh;overflow:auto;scrollbar-width:thin}
+#matches button,.itemlink{width:100%;justify-content:space-between;text-align:left;padding:10px 12px;gap:12px}
+#matches button[aria-current]{background:var(--pale);color:var(--ink)}
+#matches button small,.itemlink small{font-weight:400;color:var(--muted);white-space:nowrap;font-size:12px}
+#article h2{margin:14px 0 0;font-size:26px}
+.articletext{font-size:16px;line-height:1.65}
+#article .sources{border-top:1px solid var(--line);margin-top:18px}
+#article .chips button,.related .chips button,.story .chips button{color:var(--ink);background:#f9fcfb}
+#article{scroll-margin:20px}
+.reportrow{grid-template-columns:158px 1fr;break-inside:avoid;border-top:1px solid #d5dfdb;padding:14px 0;overflow-wrap:anywhere}
+.reportrow h3{margin:0}
+.reportrow .spotline{font-size:14px;margin:8px 0}
+#preview{margin-top:20px}
+#preview h2{margin-bottom:6px}
+#preview .reportmeta{margin:0 0 20px}
+@media(min-width:1000px) and (max-height:850px){
+  .top{height:62px}.pagehead{margin:20px 0 16px}.pagehead h1{font-size:29px}
+  .details{padding:18px 22px 12px}.when{margin-top:10px}
+  .maphead{padding:14px 21px}.divider{margin:13px 0}
+  .chips{margin-top:7px;gap:6px}.chips button{padding:6px 12px;min-height:30px}
+  #scores{margin-top:8px}#scores button{height:34px}.ends{margin-bottom:10px}details{margin:11px 0}
+  .lock{margin-top:8px}.figure svg.body{max-height:435px}
+}
+@media(max-width:1050px){
+  .top{gap:26px}nav{gap:13px}.actions{gap:4px}.wrap{width:95%}
+  #form{grid-template-columns:1fr 1.05fr;gap:14px}.details{padding:17px}
+  .when{gap:6px}.when input,.when select{font-size:13px;padding:5px}
+  .chips button{padding:6px 10px}.maphead{padding:15px}.mapbar{font-size:13px;padding:12px}
+  .mapbar button{font-size:13px}.fields{gap:8px}
+}
+@media(max-width:890px){
+  .wrap{width:min(94%,690px)}.top{height:auto;flex-wrap:wrap;gap:6px;padding-top:12px}
+  .top .actions button{font-size:13px;padding:9px}
+  nav{order:3;flex:0 0 100%;height:46px;justify-content:space-around;gap:0}
+  nav button{padding:0 8px;font-size:14px}
+  #form,.historygrid,.atlas{grid-template-columns:1fr}
+  .filters{grid-template-columns:1fr 1fr}
+  .details{padding:22px}.pagehead{margin:20px 0 15px}
+  .maphead{padding:12px 18px}.figure svg.body{max-height:395px}
+  .pagehead p{font-size:14px}.help{font-size:12px;flex-shrink:0}
+  #matches{max-height:220px}
+  .when input,.when select{font-size:14px}
+}
+@media(max-width:580px){
+  #mapMode{flex:1}
+  #mapMode button{flex:1;padding:7px 5px}
+  .anglebar{padding:10px 12px}
+  #markedViews button{min-height:32px}
+  #markedViews button[data-drop-view]{padding-inline:8px}
+  #map .profile .direction{font-size:10px;width:auto}
+  .compare{padding:14px}.compare .fields{grid-template-columns:1fr}
+  .pinrow .square{width:26px}
+  .wrap{width:calc(100% - 24px)}.top{width:calc(100% - 20px)}
+  .brand{font-size:19px;gap:4px}.brand svg{width:30px;height:31px}
+  .top .actions{gap:0}#backup span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .top .actions button{gap:5px}nav button{font-size:13px;padding-inline:4px;gap:5px}
+  .pagehead{position:relative;display:block;margin:18px 0 14px}
+  h1{font-size:24px;min-height:30px}.help{position:absolute;top:0;right:0;font-size:11px;gap:4px;padding:7px 8px}
+  .help .ico{width:15px;height:15px}
+  .pagehead p{font-size:13px;margin-top:6px}
+  h2{font-size:18px}.maphead{padding:11px 13px}.seg button{padding:6px 10px;font-size:12px}
+  #map{padding:13px 4px 12px;gap:1%}.direction{font-size:10px;height:19px;width:19px;line-height:18px}
+  .direction.left{left:3%}.direction.right{right:3%}
+  .figure figcaption{font-size:12px;line-height:18px;margin-bottom:7px;padding:2px 12px}
+  .mapbar{gap:4px;min-height:44px;font-size:12px;padding:6px 10px}.mapbar button{font-size:12px;white-space:nowrap;gap:2px}
+  .details,.filters,.story,.atlas .card,.related,.historygrid .card{padding:15px}
+  #spots:not(:empty){padding:9px}.pinrow .selection{font-size:12px;gap:6px}
+  .when{grid-template-columns:1.1fr 1fr}.when label:last-child{grid-column:span 2}
+  .when input,.when select,input,select,textarea{font-size:16px}
+  #scores{gap:3px}#scores button{height:37px;font-size:13px;border-radius:6px}
+  footer{flex-direction:column;align-items:start}
+  .chips{gap:6px}.chips button{font-size:13px;padding:6px 10px}
+  .filters{gap:10px}.filters input{font-size:13px;padding-inline:4px}
+  .story .storymap,.reportrow{grid-template-columns:1fr;gap:4px}
+  .minimap{width:180px;justify-self:center}
+  .dhead,.dialogcontent{padding:14px}
+  .story .actions button{font-size:13px;padding:8px}
+  .body .pin text{font-weight:700}
+}
+@media(max-width:355px){.help{position:static;margin-top:9px}.seg button{padding-inline:7px}.brand{font-size:17px}nav .ico{display:none}}
+@media print{
+  @page{margin:14mm}
+  html,body{background:white!important;color:#182426;font-size:11pt}
+  body>*:not(#print),dialog::backdrop,dialog[open]{display:none!important}
+  #print{display:block!important}
+  #print *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #print .reportrow{display:grid;grid-template-columns:145px 1fr;gap:16px}
+  #print .minimap{width:auto}#print .prose{font-size:10pt}#print h2{font-size:19pt}
+  #print .minimap figcaption{font-size:9px;padding:0;white-space:nowrap}
+  #print .reportrow{break-inside:avoid}
+  #print .reportmeta{margin:10px 0}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap top">
+  <div class="brand"><svg viewBox="0 0 42 42" width="38" height="38" aria-hidden="true"><g fill="currentColor"><path id="petal" d="M18 18C7 17 5 10 7 3c10 0 14 6 11 15Z"/><use href="#petal" transform="rotate(90 21 21)"/><use href="#petal" transform="rotate(180 21 21)"/><use href="#petal" transform="rotate(270 21 21)"/><circle cx="21" cy="21" r="3.1"/></g></svg>Pain Atlas</div>
+  <nav aria-label="Main"><button data-page="entry" aria-current="page"><i data-icon="crosshair"></i>Log pain</button><button data-page="history"><i data-icon="history"></i>History <span id="count" hidden></span></button><button data-page="atlas"><i data-icon="book"></i>Anatomy</button></nav>
+  <div class="actions"><button id="backup" class="quiet" title="Backup, restore and local storage"><i data-icon="data"></i><span>My data</span></button><button id="report" class="outline"><i data-icon="file"></i>Visit report</button></div>
+</div></header>
+<main class="wrap" id="main">
+  <noscript>Open this file in a browser with JavaScript enabled. It works offline.</noscript>
+  <div id="storageWarning" class="warning" role="alert" hidden></div>
+  <div class="pagehead">
+    <div><h1 tabindex="-1" id="title">New pain entry</h1><p id="subtitle">Mark where you feel it, then record what happened.</p></div>
+    <button class="help" id="help"><i data-icon="help"></i>When to get help</button>
+  </div>
+  <section id="entry">
+    <form id="form" novalidate>
+      <section class="card mapcard" aria-labelledby="mapTitle">
+        <div class="row maphead"><h2 id="mapTitle">Body map</h2>
+          <div class="seg" id="mapMode" role="group" aria-label="Map views">
+            <button type="button" data-view="both" aria-pressed="true">Pair</button>
+            <button type="button" data-view="front">Front</button><button type="button" data-view="back">Back</button>
+            <button type="button" data-view="left" aria-label="Left side">Left</button><button type="button" data-view="right" aria-label="Right side">Right</button>
+            <button type="button" data-view="all">All 4</button>
+          </div>
+        </div>
+        <div class="anglebar" id="anglebar" hidden>
+          <div class="row">
+            <span id="currentLocation"></span>
+            <div class="seg" role="group" aria-label="What to mark">
+              <button type="button" aria-pressed="true" id="newPoint">New spot</button>
+              <button type="button" aria-pressed="false" id="samePoint">Same spot</button>
+            </div>
+          </div>
+          <div id="angleHint" class="small" aria-live="polite"></div>
+          <div id="markedViews"></div>
+        </div>
+        <div id="map" aria-label="Select a location on the body or use Add by name"></div>
+        <div class="mapbar"><span id="hint" aria-live="polite">Tap the body to add a spot</span><button type="button" class="link" id="byName"><i data-icon="plus"></i><span id="byNameText">Add by name</span></button></div>
+        <div id="caution" class="warning" role="status" hidden></div>
+        <div id="spots"></div>
+      </section>
+      <section class="card details" aria-labelledby="detailsTitle">
+        <div class="row"><h2 id="detailsTitle">Entry details</h2><button class="link small" id="now" type="button"><i data-icon="clock"></i>Use now</button></div>
+        <div class="when fields">
+          <label>Date<input type="date" id="date" required></label>
+          <label>Time<input type="time" id="time" required></label>
+          <label>Duration<select id="duration"></select></label>
+        </div>
+        <div class="divider"></div>
+        <div class="row"><h3 id="rateTitle">Pain intensity</h3><span class="subtle small" id="activeSpot">Per spot</span></div>
+        <div id="scores" role="group" aria-labelledby="rateTitle"></div>
+        <div class="ends"><span>No pain</span><span>Worst possible</span></div>
+        <h3 id="qualityTitle">How did it feel?</h3>
+        <div id="qualities" class="chips" role="group" aria-labelledby="qualityTitle"></div>
+        <div class="divider"></div>
+        <label id="activityTitle">What were you doing?</label>
+        <div id="activities" class="chips" role="group" aria-labelledby="activityTitle"></div>
+        <details id="more"><summary><i data-icon="note"></i>Notes, impact and relief <i data-icon="chevron"></i></summary>
+          <div class="fields"><label>What changed or triggered it?<textarea id="notes" rows="3" maxlength="2000" placeholder="Onset, order of symptoms, injury or exact duration…"></textarea></label>
+          <label>Effect on daily life<input id="impact" maxlength="300" placeholder="Sleep, movement, work…"></label>
+          <label>What helped?<input id="relief" maxlength="300" placeholder="Rest, position, treatment and response…"></label></div>
+        </details>
+        <div id="error" class="warning" role="alert" hidden></div>
+        <div class="savebar"><button type="button" id="reset" class="quiet">Clear</button><button class="primary" type="submit" id="save"><i data-icon="check"></i><span>Save entry</span></button></div>
+        <div class="small lock"><i data-icon="lock"></i><span id="localHint">Stored in this browser on this device</span></div>
+      </section>
+    </form>
+    <div id="connections"></div>
+  </section>
+  <section id="history" hidden>
+    <div class="filters card fields"><label>From<input type="date" id="from"></label><label>Through<input type="date" id="to"></label><label>Location<select id="area"></select></label><label>Side<select id="laterality"></select></label><button class="quiet" id="clearFilters">Reset filters</button></div>
+    <div id="historyBody"></div>
+  </section>
+  <section id="atlas" hidden>
+    <div class="compare card">
+      <details id="compare"><summary><i data-icon="crosshair"></i>Compare two body regions<i data-icon="chevron"></i></summary>
+        <p class="subtle small">Explore links between any two areas, even across different days. Shared references can suggest questions for an exam. They cannot establish a shared cause.</p>
+        <div class="fields"><label>First region<select id="regionOne"></select></label><label>Second region<select id="regionTwo"></select></label></div>
+        <div id="comparison" class="connect-result" aria-live="polite"></div>
+      </details>
+    </div>
+    <div class="atlas">
+      <aside class="card"><label class="sr" for="search">Search the atlas</label><div class="search"><i data-icon="search"></i><input id="search" type="search" placeholder="Search nerve, joint, symptom…"></div><select id="category" aria-label="Type of entry"></select><div id="resultCount" class="small subtle"></div><div id="matches"></div></aside>
+      <article id="article" class="card"></article>
+    </div>
+  </section>
+  <footer><span>Personal observations can guide a conversation with a clinician. A body map cannot diagnose a condition.</span><button id="about" class="link">About &amp; sources</button></footer>
+</main>
+<dialog id="dialog" aria-labelledby="dialogTitle"><div id="dialogBody"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<div id="print"></div>
+<script id="data" type="application/json">{"sources":{"bonestruct":{"title":"OpenStax · Bone structure","url":"https://openstax.org/books/anatomy-and-physiology-2e/pages/6-3-bone-structure"},"pns":{"title":"OpenStax · Peripheral nerves, ganglia and plexuses","url":"https://openstax.org/books/anatomy-and-physiology-2e/pages/13-4-the-peripheral-nervous-system"},"axis":{"title":"OpenStax · Neurons and myelin","url":"https://openstax.org/books/anatomy-and-physiology-2e/pages/12-2-nervous-tissue"},"motor":{"title":"OpenStax · Motor responses and reflexes","url":"https://openstax.org/books/anatomy-and-physiology-2e/pages/14-3-motor-responses"},"moves":{"title":"OpenStax · Joint movements","url":"https://openstax.org/books/anatomy-and-physiology-2e/pages/9-5-types-of-body-movements"},"painlang":{"title":"IASP · Pain terminology","url":"https://www.iasp-pain.org/resources/terminology/"},"small":{"title":"Tavee (2018) · Small fibre neuropathy","url":"https://pubmed.ncbi.nlm.nih.gov/30289758/"},"stress":{"title":"Schroeder et al. (2024) · Bone stress injuries","url":"https://pubmed.ncbi.nlm.nih.gov/39700362/"},"joint":{"title":"OpenStax · Selected synovial joints","url":"https://openstax.org/books/anatomy-and-physiology-2e/pages/9-6-anatomy-of-selected-synovial-joints"},"syn":{"title":"OpenStax · Synovial joints and supporting tissues","url":"https://openstax.org/books/anatomy-and-physiology-2e/pages/9-4-synovial-joints"},"classes":{"title":"OpenStax · Joint classification","url":"https://openstax.org/books/anatomy-and-physiology-2e/pages/9-1-classification-of-joints"},"skull":{"title":"OpenStax · Skull and facial skeleton","url":"https://openstax.org/books/anatomy-and-physiology-2e/pages/7-2-the-skull"},"spine":{"title":"OpenStax · Fibrous joints","url":"https://openstax.org/books/anatomy-and-physiology-2e/pages/9-2-fibrous-joints"},"vertebral":{"title":"OpenStax · Vertebral column","url":"https://openstax.org/books/anatomy-and-physiology-2e/pages/7-3-the-vertebral-column"},"rib":{"title":"OpenStax · Axial skeleton","url":"https://openstax.org/books/anatomy-and-physiology-2e/pages/7-chapter-review"},"girdle":{"title":"OpenStax · Pectoral girdle","url":"https://openstax.org/books/anatomy-and-physiology-2e/pages/8-1-the-pectoral-girdle"},"upper":{"title":"OpenStax · Upper limb bones","url":"https://openstax.org/books/anatomy-and-physiology-2e/pages/8-2-bones-of-the-upper-limb"},"ortho":{"title":"OpenStax · Pelvis","url":"https://openstax.org/books/anatomy-and-physiology-2e/pages/8-3-the-pelvic-girdle-and-pelvis"},"lower":{"title":"OpenStax · Lower limb bones","url":"https://openstax.org/books/anatomy-and-physiology-2e/pages/8-4-bones-of-the-lower-limb"},"nerve2":{"title":"NCBI Bookshelf · Spinal nerves","url":"https://www.ncbi.nlm.nih.gov/sites/books/NBK542218/"},"plexus":{"title":"NCBI Bookshelf · Brachial plexus","url":"https://www.ncbi.nlm.nih.gov/sites/books/NBK500016/"},"cran":{"title":"NCBI Bookshelf · Trigeminal nerve","url":"https://www.ncbi.nlm.nih.gov/books/NBK482283/"},"face":{"title":"NCBI Bookshelf · Occipital nerves","url":"https://www.ncbi.nlm.nih.gov/sites/books/NBK542213/"},"inter":{"title":"NCBI Bookshelf · Thorax muscles","url":"https://www.ncbi.nlm.nih.gov/books/NBK538321/"},"lplexus":{"title":"NCBI Bookshelf · Lumbosacral plexus","url":"https://www.ncbi.nlm.nih.gov/books/NBK556030/"},"limbplex":{"title":"Nerve Plexus Anatomy 101","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC12077941/"},"pel":{"title":"NCBI Bookshelf · Pudendal nerve","url":"https://www.ncbi.nlm.nih.gov/sites/books/NBK554736/"},"cervnew":{"title":"AAFP · Cervical radiculopathy","url":"https://www.aafp.org/afp/2016/0501/p746"},"skin":{"title":"ASIA and ISCoS · Sensory landmarks","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC8152171/"},"thnew":{"title":"AAPM&R · Thoracic roots and cord","url":"https://now.aapmr.org/thoracic-radiculopathymyelopathy/"},"lumnew":{"title":"Bateman et al. · Musculoskeletal mimics of radiculopathy","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC11998970/"},"derms":{"title":"Albert et al. (2019) · Accuracy of pain drawings","url":"https://pubmed.ncbi.nlm.nih.gov/31608144/"},"pr":{"title":"Michigan Body Map · Preliminary validation","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC4868633/"},"num":{"title":"NCBI Bookshelf · Pain assessment","url":"https://pubmed.ncbi.nlm.nih.gov/32310558/"},"perip":{"title":"Robblee and Katzberg · Root versus peripheral nerve","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC4942461/"},"au":{"title":"AAFP · Upper limb nerve entrapment","url":"https://www.aafp.org/afp/2021/0301/p275"},"al":{"title":"Lower limb entrapment neuropathies · Clinical review","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC10647627/"},"branch":{"title":"Lower limb nerve entrapments · Imaging review","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC10545616/"},"pn":{"title":"AAFP · Peripheral neuropathy assessment","url":"https://www.aafp.org/afp/2020/1215/p732"},"ra":{"title":"NICE NG100 · Rheumatoid arthritis referral","url":"https://www.nice.org.uk/guidance/ng100/chapter/recommendations"},"oa":{"title":"NICE NG226 · Osteoarthritis","url":"https://www.nice.org.uk/guidance/ng226/chapter/Recommendations"},"exam":{"title":"MSD Manual · Examination and joint fluid","url":"https://www.msdmanuals.com/professional/musculoskeletal-and-connective-tissue-disorders/approach-to-the-patient-with-joint-symptoms/evaluation-of-the-patient-with-joint-symptoms"},"exp":{"title":"AAFP · Pain affecting multiple joints","url":"https://www.aafp.org/afp/2023/0100/polyarticular-joint-pain"},"jaw":{"title":"NIDCR · Jaw disorders","url":"https://www.nidcr.nih.gov/health-info/tmd"},"cost":{"title":"AAFP · Chest pain evaluation","url":"https://www.aafp.org/afp/2020/1215/p721"},"ashi":{"title":"AAFP · Shoulder pain","url":"https://www.aafp.org/afp/2008/0215/p453"},"newe":{"title":"AAFP · Elbow assessment","url":"https://www.aafp.org/afp/2014/0415/p649"},"ap":{"title":"AAFP · Wrist and scaphoid assessment","url":"https://www.aafp.org/afp/2013/0415/p568"},"sacro":{"title":"AAFP · Sacroiliac pain","url":"https://www.aafp.org/afp/2022/0300/p239"},"limbnew":{"title":"AAFP · Hip evaluation","url":"https://www.aafp.org/afp/2021/0115/p81"},"knee":{"title":"AAFP · Knee evaluation","url":"https://www.aafp.org/afp/2026/0700/knee-pain-adults-adolescents"},"aa":{"title":"AAFP · Ankle sprains and fractures","url":"https://www.aafp.org/afp/2012/0615/p1170"},"heel2":{"title":"AAFP · Heel pain","url":"https://www.aafp.org/afp/2018/0115/p86"},"foot":{"title":"Forefoot pathology and ultrasound","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC9322853/"},"backim":{"title":"NICE NG59 · Low back pain and sciatica","url":"https://www.nice.org.uk/guidance/ng59/chapter/Recommendations"},"sym":{"title":"NHS · Joint pain","url":"https://www.nhs.uk/symptoms/joint-pain/"},"head":{"title":"NHS · Headaches","url":"https://www.nhs.uk/symptoms/headaches/"},"stroke":{"title":"NHS · Stroke","url":"https://www.nhs.uk/conditions/stroke/symptoms/"},"safety":{"title":"NHS · Back pain","url":"https://www.nhs.uk/conditions/back-pain/"},"stroke2":{"title":"NHS · Cervical cord warning signs","url":"https://www.nhs.uk/conditions/cervical-spondylosis/"},"heart":{"title":"NHS · Chest pain","url":"https://www.nhs.uk/symptoms/chest-pain/"},"clot":{"title":"NHS · Deep vein thrombosis","url":"https://www.nhs.uk/conditions/deep-vein-thrombosis-dvt/"},"limb":{"title":"Society for Vascular Surgery · Acute limb ischaemia","url":"https://vascular.org/patients-and-referring-physicians/conditions/acute-limb-ischemia"},"discsrc":{"title":"NCBI Bookshelf · Disc levels and roots","url":"https://www.ncbi.nlm.nih.gov/sites/books/NBK555984/"},"cauda":{"title":"WFNS · Cauda equina recommendations","url":"https://pubmed.ncbi.nlm.nih.gov/38496349/"},"stiff":{"title":"NICE NG65 · Spondyloarthritis","url":"https://www.nice.org.uk/guidance/NG65/chapter/Recommendations"},"arteries":{"title":"Nadeau et al. · Neurogenic and vascular claudication","url":"https://pubmed.ncbi.nlm.nih.gov/24284143/"},"addn":{"title":"Lumbosacral plexus · Anatomy and imaging review","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC5832061/"},"other":{"title":"MSD Manual · Cranial nerves","url":"https://www.msdmanuals.com/home/brain-spinal-cord-and-nerve-disorders/cranial-nerve-disorders/overview-of-the-cranial-nerves"},"epi":{"title":"Dillingham et al. · Electrodiagnostic testing","url":"https://pubmed.ncbi.nlm.nih.gov/32557709/"},"spinal":{"title":"NICE NG234 · Malignant cord compression","url":"https://www.nice.org.uk/guidance/ng234/chapter/Recommendations"},"mono":{"title":"AAFP · Septic arthritis","url":"https://www.aafp.org/afp/2021/1200/p589"},"newneck":{"title":"NCBI Bookshelf · Neck movements","url":"https://www.ncbi.nlm.nih.gov/sites/books/NBK557555/"},"otherbg":{"title":"NCBI Bookshelf · Foot joints","url":"https://www.ncbi.nlm.nih.gov/sites/books/NBK536941/"},"directions":{"title":"OpenStax · Anatomical directions","url":"https://openstax.org/books/anatomy-and-physiology/pages/1-6-anatomical-terminology"},"imagingref":{"title":"RadiologyInfo · Bone imaging","url":"https://www.radiologyinfo.org/en/info/bonerad"},"scans":{"title":"Brinjikji et al. · Scans in people without pain","url":"https://pubmed.ncbi.nlm.nih.gov/25430861/"},"vascularref":{"title":"NHS · Peripheral arterial disease","url":"https://www.nhs.uk/conditions/peripheral-arterial-disease-pad/"},"extra":{"title":"NHS · Abdominal pain","url":"https://www.nhs.uk/symptoms/stomach-ache/"},"jointpain":{"title":"NICE NG219 · Gout","url":"https://www.nice.org.uk/guidance/ng219/chapter/Recommendations"},"musclepath":{"title":"NCBI Bookshelf · Musculocutaneous nerve","url":"https://www.ncbi.nlm.nih.gov/sites/books/NBK534199/"}},"nodes":{"head":{"id":"head","name":"Head and scalp","type":"Region","incoming":[],"summary":"Note sudden onset, vision or speech changes and whether the back of the scalp is tender. A sudden severe headache needs emergency care.","links":["cranium","sutures","occipital","ctop","special","eyecran","emergency"],"sources":["head","face","other"],"front":[19,22],"back":[21,32],"profile":[-3,24]},"face":{"id":"face","name":"Face","type":"Region","incoming":[],"summary":"Identify the forehead, cheek, jaw or teeth. New facial droop, speech change or sudden one-sided numbness is an emergency.","links":["trigeminal","facialnerve","cranium","jawpattern","emergency"],"sources":["cran","stroke"],"front":[20,52],"back":null,"profile":[-31,52]},"jaw":{"id":"jaw","name":"Jaw","type":"Region","incoming":[],"summary":"Record chewing, opening, tooth pain, clicking and whether chest or head symptoms occurred too.","links":["tmj","mandible","trigeminal","jawpattern","chestpattern"],"sources":["jaw","head","heart"],"front":[23,78],"back":null,"profile":[-31,78]},"neck":{"id":"neck","name":"Neck","type":"Region","incoming":[],"summary":"Describe movement, arm symptoms and changes in hand coordination, balance or walking.","links":["neckpivot","vertebrae","facet","disc","cervicalplex","brachial","ctop","spinalexam","cord","c5","c6","c7","c8","t1","radicular"],"sources":["cervnew","stroke2"],"front":[13,101],"back":[14,101],"profile":[-2,101]},"shoulder":{"id":"shoulder","name":"Shoulder","type":"Region","incoming":[],"summary":"Separate pain at the top, outer arm and shoulder blade. Which reach or lift is limited?","links":["clavicle","scapula","acjoint","shoulderjoint","cuff","c5","axillary","c6"],"sources":["ashi","au","cervnew"],"front":[78,140],"back":[78,140],"profile":[-25,140]},"blade":{"id":"blade","name":"Shoulder blade","type":"Region","incoming":[],"summary":"Distinguish a spot over the blade from pain across the ribs or symptoms down the arm.","links":["scapula","ribjoint","longthoracic","suprascapular","cuff","spinalexam","c5"],"sources":["ashi","au","thnew","cervnew"],"front":null,"back":[44,172],"profile":[37,160]},"arm":{"id":"arm","name":"Upper arm","type":"Region","incoming":[],"summary":"Distinguish front, outer and back surfaces and any weakness lifting the arm or bending the elbow.","links":["humerus","c5","axillary","musculocutaneous","radial","cuff","c6","c7"],"sources":["au","cervnew"],"front":[95,194],"back":[95,192],"profile":[-66,194]},"elbow":{"id":"elbow","name":"Elbow","type":"Region","incoming":[],"summary":"Note the tip, inside or outside and any effect of leaning, gripping or keeping it bent.","links":["elbowjoint","elbowload","ulnar","cubital","radial","c6","c7"],"sources":["newe","au"],"front":[108,249],"back":[108,249],"profile":[-90,248]},"forearm":{"id":"forearm","name":"Forearm","type":"Region","incoming":[],"summary":"Specify thumb or little-finger side and what happens with gripping or turning the palm.","links":["radius","ulna","pivot","elbowload","median","radial","ulnar","c6","t1"],"sources":["au","newe"],"front":[127,300],"back":[127,300],"profile":[-116,300]},"wrist":{"id":"wrist","name":"Wrist","type":"Region","incoming":[],"summary":"Record falls, swelling, thumb-side pain and which fingers tingle.","links":["wristjoint","carpus","median","ulnar","wristinjury","carpal"],"sources":["ap","au"],"front":[141,350],"back":[141,350],"profile":[-132,346]},"hand":{"id":"hand","name":"Hand and palm","type":"Region","incoming":[],"summary":"State palm or back, thumb base or knuckle and any change in grip.","links":["handbones","thumbjoint","knuckles","carpal","cubital","median","ulnar","radial","c6","c7","c8","t1"],"sources":["ap","au","cervnew"],"front":[151,374],"back":[151,374],"profile":[-143,371]},"fingers":{"id":"fingers","name":"Fingers and thumb","type":"Region","incoming":[],"summary":"Name the digits and which surfaces are affected. Compare swelling with pins and needles.","links":["fingerjoints","knuckles","thumbjoint","median","ulnar","c6","c7","c8","inflammatory","t1"],"sources":["au","exp","cervnew"],"front":[164,405],"back":[164,405],"profile":[-155,400]},"chest":{"id":"chest","name":"Chest and ribs","type":"Region","incoming":[],"summary":"Check chest warning signs before logging. Note breathing, pressure and any spread to arm, jaw or back.","links":["ribcage","ribjoint","scjoint","chestpattern","intercostal","emergency","thoroot"],"sources":["heart","cost"],"front":[39,171],"back":null,"profile":[-46,175]},"thorax":{"id":"thorax","name":"Upper and middle back","type":"Region","incoming":[],"summary":"Record a local ache or a band around the ribs. Note any new gait or leg changes.","links":["vertebrae","facet","ribjoint","thoroot","intercostal","cord","chestpattern"],"sources":["thnew","safety"],"front":null,"back":[11,194],"profile":[50,197]},"abdomen":{"id":"abdomen","name":"Abdomen and flank","type":"Region","incoming":[],"summary":"Record digestive, urinary or breathing symptoms. Sudden severe abdominal pain needs emergency care. A surface location cannot identify an organ.","links":["intercostal","thoroot","groinnerve","referral","emergency"],"sources":["extra","thnew"],"front":[32,264],"back":[54,252],"profile":[-40,251]},"lumbar":{"id":"lumbar","name":"Lower back","type":"Region","incoming":[],"summary":"Describe changes with sitting, standing or walking and any symptoms travelling down a leg.","links":["vertebrae","disc","facet","sij","spinalexam","radicular","walking","axial","caudaeq","l1","l2","l3","l4","l5","s1","hipknee"],"sources":["backim","safety","lumnew"],"front":null,"back":[23,282],"profile":[41,279]},"sacrumarea":{"id":"sacrumarea","name":"Sacrum and tailbone","type":"Region","incoming":[],"summary":"Is pain central at the tailbone or beside a rear pelvic dimple? Note sitting pressure and new saddle changes.","links":["sacrum","sij","tailjoint","pelvicpattern","sacral","caudaeq"],"sources":["sacro","safety"],"front":null,"back":[9,336],"profile":[57,326]},"pelvis":{"id":"pelvis","name":"Pelvis and groin","type":"Region","incoming":[],"summary":"Distinguish a hip crease from a central pelvic, genital or inner thigh symptom. Note urinary or bowel changes.","links":["hipbones","pubic","groinnerve","pudendal","hipknee","sacral","pelvicpattern"],"sources":["pel","limbnew","lplexus"],"front":[26,356],"back":null,"profile":[-38,352]},"saddle":{"id":"saddle","name":"Saddle area","type":"Region","incoming":[],"summary":"New loss of sensation near genitals or anus with back or leg symptoms needs emergency assessment. Do not delay for logging.","links":["pudendal","sacral","caudaeq","emergency"],"sources":["safety","cauda"],"front":[8,393],"back":[8,393],"profile":[-23,398]},"hip":{"id":"hip","name":"Hip","type":"Region","incoming":["stressinjury"],"summary":"Separate the hip crease from the bony outer hip. Note stairs, putting on shoes or lying on one side.","links":["hipjoint","hipbones","femur","lateralhip","hipknee","gluteal","lateralnerve"],"sources":["limbnew","lumnew"],"front":[61,348],"back":[61,348],"profile":[1,346]},"buttock":{"id":"buttock","name":"Buttock","type":"Region","incoming":[],"summary":"Record pressure from sitting, pain during walking and where it travels.","links":["sij","hipjoint","sciatic","gluteal","posterior","pelvicpattern","walking","s1","l5"],"sources":["sacro","lumnew"],"front":null,"back":[41,377],"profile":[48,380]},"thigh":{"id":"thigh","name":"Thigh","type":"Region","incoming":[],"summary":"Mark front, back, inner or outer thigh. Describe whether symptoms extend below the knee.","links":["femur","lateralnerve","femoral","obturator","posterior","sciatic","hipknee","l2","l3","l4"],"sources":["limbplex","al","lumnew"],"front":[44,475],"back":[44,475],"profile":[0,477]},"knee":{"id":"knee","name":"Knee","type":"Region","incoming":[],"summary":"Note the kneecap, joint line, inner or outer knee or hollow behind it. Record swelling, locking or buckling.","links":["tibiofemoral","kneecap","patella","kneeinjury","hipknee","femoral","saphenous","fibular","l3"],"sources":["knee","lumnew"],"front":[43,567],"back":[43,567],"profile":[-9,566]},"shin":{"id":"shin","name":"Shin","type":"Region","incoming":["stressinjury"],"summary":"Distinguish inner shin from outer leg and note any foot weakness or recent increase in loading.","links":["tibia","fibula","tibfib","saphenous","fibular","l4","l5","walking"],"sources":["al","lumnew","lower"],"front":[43,648],"back":null,"profile":[-22,646]},"calf":{"id":"calf","name":"Calf","type":"Region","incoming":[],"summary":"Check for new one-sided swelling or breathlessness. Describe walking distance, rest and foot symptoms.","links":["clotpattern","walking","tibial","sural","s1","vascular"],"sources":["clot","al","arteries"],"front":null,"back":[43,648],"profile":[26,640]},"ankle":{"id":"ankle","name":"Ankle","type":"Region","incoming":[],"summary":"Identify the inner or outer bump and any twist, swelling or difficulty bearing weight.","links":["anklejoint","tibfib","subtalar","ankleinjury","tibial","sural","l4","s1"],"sources":["aa","al","lumnew"],"front":[39,725],"back":[39,725],"profile":[4,727]},"heel":{"id":"heel","name":"Heel","type":"Region","incoming":[],"summary":"Note first steps, push-off, shoe pressure or tingling into the sole.","links":["hindbones","subtalar","heelpattern","tibial","s1"],"sources":["heel2"],"front":null,"back":[39,750],"profile":[17,757]},"foot":{"id":"foot","name":"Foot","type":"Region","incoming":["stressinjury","smallfibre"],"summary":"Specify the arch, sole, top or ball. Report trouble lifting the foot and new colour or temperature changes.","links":["midjoint","midbones","forebones","plantar","deepfib","superficial","forepain","footdrop","l5","s1"],"sources":["al","perip","foot","lumnew"],"front":[44,750],"back":[45,762],"profile":[-33,755]},"toes":{"id":"toes","name":"Toes","type":"Region","incoming":["smallfibre"],"summary":"Name the toe or gap between toes, and note heat, swelling, numbness or footwear pressure.","links":["toejo","forebones","hotjoint","forepain","deepfib","plantar","l5","polyneuropathy","s1"],"sources":["foot","al","sym","lumnew"],"front":[47,770],"back":[48,774],"profile":[-78,765]},"cranium":{"id":"cranium","name":"Skull and facial bones","type":"Bone","incoming":["head","face","sutures","tmj","neckpivot","occipital"],"summary":"Frontal, paired parietal and temporal, occipital, sphenoid and ethmoid bones form the braincase. The maxillae, cheekbones, nasal bones and lower jaw shape the face. The hyoid below the jaw is suspended by muscles and ligaments.","links":["mandible","sutures","atlas","trigeminal"],"sources":["skull"]},"mandible":{"id":"mandible","name":"Mandible","type":"Bone","incoming":["jaw","cranium","tmj","trigeminal"],"summary":"The movable lower jaw has a condyle on each side under the temporal bone. Pain here can involve teeth, jaw muscles or the joint.","links":["tmj","trigeminal","jawpattern"],"sources":["skull","jaw"]},"vertebrae":{"id":"vertebrae","name":"Vertebral column","type":"Bone","incoming":["neck","thorax","lumbar","atlas","sacrum","facet","disc","bone","cord"],"summary":"Seven cervical, twelve thoracic and five lumbar vertebrae sit above the sacrum and coccyx. Vertebral arches form a canal for the cord and roots. Side openings are neural foramina.","links":["atlas","facet","disc","sacrum","ribcage","cord"],"sources":["vertebral","nerve2"]},"atlas":{"id":"atlas","name":"Atlas and axis","type":"Bone","incoming":["cranium","vertebrae","neckpivot"],"summary":"C1 supports the skull. The dens of C2 acts as a pivot for head rotation. There is no disc between these vertebrae.","links":["neckpivot","vertebrae","occipital"],"sources":["vertebral"]},"ribcage":{"id":"ribcage","name":"Ribs and sternum","type":"Bone","incoming":["chest","vertebrae","ribjoint","scjoint"],"summary":"Ribs articulate with thoracic vertebrae. The upper seven pairs attach to the breastbone through their own cartilage. The lowest two pairs have free front ends.","links":["ribjoint","scjoint","intercostal","chestpattern"],"sources":["rib","vertebral"]},"clavicle":{"id":"clavicle","name":"Clavicle","type":"Bone","incoming":["shoulder","scapula","scjoint","acjoint"],"summary":"This collarbone links the sternum to the acromion of the shoulder blade, helping hold the arm out from the chest.","links":["scjoint","acjoint","scapula"],"sources":["girdle"]},"scapula":{"id":"scapula","name":"Scapula","type":"Bone","incoming":["shoulder","blade","clavicle","acjoint","shoulderjoint","bulbar","longthoracic"],"summary":"The shoulder blade slides over the ribs. Its glenoid socket holds the upper arm. Its acromion forms the roof over part of the rotator cuff.","links":["clavicle","acjoint","shoulderjoint","cuff","longthoracic"],"sources":["girdle","ashi"]},"humerus":{"id":"humerus","name":"Humerus","type":"Bone","incoming":["arm","shoulderjoint","elbowjoint","axillary","radial","bone"],"summary":"The upper arm bone ends at the elbow with a trochlea for the ulna and a capitulum for the radius. The radial nerve passes behind the shaft.","links":["shoulderjoint","elbowjoint","radial","axillary"],"sources":["upper","au"]},"radius":{"id":"radius","name":"Radius","type":"Bone","incoming":["forearm","elbowjoint","pivot","wristjoint"],"summary":"On the thumb side with palms forward. The radius rotates around the ulna and carries much of the load at the wrist.","links":["elbowjoint","pivot","wristjoint"],"sources":["upper"]},"ulna":{"id":"ulna","name":"Ulna","type":"Bone","incoming":["forearm","elbowjoint","pivot"],"summary":"The little-finger side forearm bone forms the point of the elbow, the olecranon. The ulnar nerve passes close to the inner elbow.","links":["elbowjoint","pivot","ulnar"],"sources":["upper","au"]},"carpus":{"id":"carpus","name":"Carpal bones","type":"Bone","incoming":["wrist","wristjoint","thumbjoint","wristinjury"],"summary":"Two rows of wrist bones. Proximal are scaphoid, lunate, triquetrum and pisiform. Distal are trapezium, trapezoid, capitate and hamate. A fall can injure the scaphoid at the thumb side.","links":["wristjoint","thumbjoint","wristinjury","carpal"],"sources":["upper","ap"]},"handbones":{"id":"handbones","name":"Metacarpals and finger bones","type":"Bone","incoming":["hand","thumbjoint","knuckles","fingerjoints"],"summary":"Five metacarpals support the palm. Each finger has proximal, middle and distal phalanges. The thumb has two phalanges.","links":["thumbjoint","knuckles","fingerjoints"],"sources":["upper"]},"hipbones":{"id":"hipbones","name":"Pelvic bones","type":"Bone","incoming":["pelvis","hip","sij","pubic","hipjoint"],"summary":"The ilium, ischium and pubis merge around each hip socket, the acetabulum. The ischial tuberosities are the sitting bones. The front halves meet at the pubic symphysis.","links":["sacrum","sij","pubic","hipjoint"],"sources":["ortho"]},"sacrum":{"id":"sacrum","name":"Sacrum and coccyx","type":"Bone","incoming":["sacrumarea","vertebrae","hipbones","sij","tailjoint","sacral"],"summary":"The fused sacral vertebrae form a wedge between the hip bones. The coccyx or tailbone sits below it. Distinguish a central seat-pressure point from pain to one side.","links":["sij","tailjoint","vertebrae","sacral"],"sources":["ortho","vertebral","sacro"]},"femur":{"id":"femur","name":"Femur","type":"Bone","incoming":["hip","thigh","hipjoint","tibiofemoral","kneecap","bone","stressinjury"],"summary":"The thigh bone connects hip to knee. Its greater trochanter forms a prominence on the outer hip where gluteal tendons attach.","links":["hipjoint","tibiofemoral","kneecap","lateralhip"],"sources":["lower","limbnew"]},"patella":{"id":"patella","name":"Patella","type":"Bone","incoming":["knee","kneecap","femoral"],"summary":"The kneecap sits within the quadriceps tendon. The patellar ligament connects it to the tibia and helps transfer the force of knee extension.","links":["kneecap","tibia","femoral"],"sources":["lower","joint"]},"tibia":{"id":"tibia","name":"Tibia","type":"Bone","incoming":["shin","patella","tibiofemoral","tibfib","anklejoint","bone","stressinjury"],"summary":"The main weight-bearing shin bone meets the femur and forms the inside ankle bump, the medial malleolus.","links":["tibiofemoral","tibfib","anklejoint"],"sources":["lower"]},"fibula":{"id":"fibula","name":"Fibula","type":"Bone","incoming":["shin","tibfib","anklejoint","fibular"],"summary":"The outer leg bone forms the outside ankle bump. The common fibular nerve winds around its neck just below the knee.","links":["tibfib","anklejoint","fibular"],"sources":["lower","al"]},"hindbones":{"id":"hindbones","name":"Talus and calcaneus","type":"Bone","incoming":["heel","midbones","anklejoint","subtalar","midjoint","heelpattern"],"summary":"The talus receives load from the shin bones above the heel bone, the calcaneus. The Achilles tendon attaches behind the heel.","links":["anklejoint","subtalar","heelpattern"],"sources":["lower","heel2"]},"midbones":{"id":"midbones","name":"Midfoot bones","type":"Bone","incoming":["foot","midjoint"],"summary":"The navicular, cuboid and three cuneiforms link the hindfoot and metatarsals and help shape the arches.","links":["midjoint","hindbones","forebones"],"sources":["lower"]},"forebones":{"id":"forebones","name":"Metatarsals and toe bones","type":"Bone","incoming":["foot","toes","midbones","midjoint","toejo","stressinjury","forepain"],"summary":"Five metatarsals connect to the phalanges. The big toe has two phalanges and the lesser toes have three each. Small sesamoids sit beneath the first metatarsal head.","links":["toejo","midjoint","forepain"],"sources":["lower","foot"]},"sutures":{"id":"sutures","name":"Skull sutures","type":"Joint","incoming":["head","cranium","fibrous"],"summary":"Strong fibrous seams join most skull bones. Scalp sensation and jaw motion involve different structures.","links":["cranium","tmj","fibrous","occipital"],"sources":["spine","skull"]},"tmj":{"id":"tmj","name":"Temporomandibular joint","type":"Joint","incoming":["jaw","mandible","sutures","trigeminal","jawpattern"],"aliases":["TMJ","jaw joint"],"summary":"A disc separates two compartments between the jaw and temporal bone. Opening combines rotation with sliding. Both sides work together.","links":["mandible","cranium","jawpattern","trigeminal","synovial"],"sources":["joint","jaw"]},"neckpivot":{"id":"neckpivot","name":"Upper neck joints","type":"Joint","incoming":["neck","atlas","occipital","ctop"],"summary":"The skull rocks on the atlas at the atlanto-occipital joints. The atlanto-axial joints between C1 and C2 allow most of the turn at the top of the neck.","links":["atlas","cranium","occipital","ctop","synovial"],"sources":["vertebral","joint","newneck"]},"facet":{"id":"facet","name":"Facet joints","type":"Joint","incoming":["neck","thorax","lumbar","vertebrae","disc"],"aliases":["zygapophyseal"],"summary":"Paired synovial joints between vertebral arches guide spinal motion. Local or referred pain can coexist with narrowing around a nerve exit.","links":["vertebrae","disc","referral","spinalexam"],"sources":["vertebral","lumnew"]},"disc":{"id":"disc","name":"Intervertebral discs","type":"Joint","incoming":["neck","lumbar","vertebrae","facet","l4","l5","cartilaginous","caudaeq","mri"],"aliases":["herniation","foramen"],"summary":"Between neighbouring vertebral bodies a tough outer annulus encloses a softer nucleus. A protrusion may irritate a root. At L4–L5 a canal lesion can affect the descending L5 root while a lesion at the exit can affect L4.","links":["vertebrae","facet","l4","l5","radicular","mri"],"sources":["vertebral","discsrc","backim"]},"ribjoint":{"id":"ribjoint","name":"Rib and breastbone joints","type":"Joint","incoming":["blade","chest","thorax","ribcage","intercostal","thoroot","chestpattern"],"summary":"Ribs meet the spine at costovertebral joints. Costal cartilage links ribs to the front chest wall. Motion with breathing can affect symptoms but cannot establish a chest wall cause.","links":["ribcage","intercostal","chestpattern"],"sources":["rib","vertebral","cost"]},"scjoint":{"id":"scjoint","name":"Sternoclavicular joint","type":"Joint","incoming":["chest","ribcage","clavicle"],"aliases":["SC joint"],"summary":"The inner collarbone meets the breastbone. This is the shoulder girdle’s bony link to the trunk.","links":["clavicle","ribcage","acjoint"],"sources":["girdle"]},"acjoint":{"id":"acjoint","name":"Acromioclavicular joint","type":"Joint","incoming":["shoulder","clavicle","scapula","scjoint","cuff"],"aliases":["AC joint"],"summary":"The outer clavicle meets the acromion. Local pain on top of the shoulder when reaching across the body gives a different clue from lateral arm pain during lifting.","links":["clavicle","scapula","shoulderjoint","cuff"],"sources":["girdle","ashi"]},"shoulderjoint":{"id":"shoulderjoint","name":"Glenohumeral joint","type":"Joint","incoming":["shoulder","scapula","humerus","acjoint","axillary","movementterms","synovial","cartilage","cuff"],"aliases":["shoulder socket","labrum"],"summary":"The ball of the humerus meets a shallow socket deepened by a labrum. The rotator cuff steadies it. Note if dressing, overhead reach or reaching behind the back is affected.","links":["humerus","scapula","cuff","axillary","movement","synovial"],"sources":["joint","ashi"]},"elbowjoint":{"id":"elbowjoint","name":"Elbow hinge","type":"Joint","incoming":["elbow","humerus","radius","ulna","pivot","musculocutaneous","movementterms","elbowload"],"aliases":["humeroulnar","humeroradial"],"summary":"Humerus, ulna and radius meet here. Flexion and extension occur around the hinge. Nearby tendons, bursa and nerves can all produce pain near the elbow.","links":["humerus","radius","ulna","pivot","elbowload","ulnar"],"sources":["joint","newe"]},"pivot":{"id":"pivot","name":"Radioulnar joints","type":"Joint","incoming":["forearm","radius","ulna","elbowjoint","wristjoint","turnfoot","fibrous","synovial"],"aliases":["pronation","supination"],"summary":"The radius pivots at both ends of the forearm. Turning a key uses this motion. An interosseous membrane links the shafts.","links":["radius","ulna","elbowjoint","wristjoint","fibrous"],"sources":["upper","joint","spine"]},"wristjoint":{"id":"wristjoint","name":"Radiocarpal and midcarpal joints","type":"Joint","incoming":["wrist","radius","carpus","pivot","wristinjury"],"aliases":["wrist"],"summary":"The distal radius and an articular disc support the proximal wrist row. Flexion, extension and side bending are shared with the midcarpal joint. The carpal tunnel lies on the palm side.","links":["carpus","radius","pivot","wristinjury","carpal"],"sources":["upper","syn","ap"]},"thumbjoint":{"id":"thumbjoint","name":"Thumb base joint","type":"Joint","incoming":["hand","fingers","carpus","handbones","median","synovial","carpal","wristinjury"],"aliases":["first CMC","carpometacarpal"],"summary":"The first metacarpal sits on the trapezium in a saddle joint. Opposition makes pinch possible. Describe pain at the base separately from numbness in the thumb.","links":["carpus","handbones","wristinjury","oaform","median"],"sources":["upper","syn","ap"]},"knuckles":{"id":"knuckles","name":"Metacarpophalangeal joints","type":"Joint","incoming":["hand","fingers","handbones","fingerjoints","ulnar"],"aliases":["MCP"],"summary":"Between the palm and fingers these joints bend, straighten and allow finger spread. Record which knuckles swell and whether the same joints hurt on both hands.","links":["handbones","fingerjoints","synovitis","ulnar"],"sources":["upper","syn","exp"]},"fingerjoints":{"id":"fingerjoints","name":"Finger interphalangeal joints","type":"Joint","incoming":["fingers","handbones","knuckles"],"aliases":["PIP","DIP"],"summary":"The middle finger joints are proximal interphalangeal joints. Those nearest the nails are distal interphalangeal joints. The thumb has one interphalangeal joint.","links":["handbones","knuckles","oaform","synovitis"],"sources":["upper","syn","exp"]},"sij":{"id":"sij","name":"Sacroiliac joint","type":"Joint","incoming":["lumbar","sacrumarea","buttock","hipbones","sacrum","pubic","pelvicpattern","axial"],"aliases":["SI joint","SIJ"],"summary":"The sacrum meets each ilium. Strong ligaments limit movement as load transfers from spine to pelvis. Pain near a rear pelvic dimple can overlap with hip or lumbar pain.","links":["hipbones","sacrum","pelvicpattern","referral"],"sources":["ortho","sacro"]},"pubic":{"id":"pubic","name":"Pubic symphysis","type":"Joint","incoming":["pelvis","hipbones","cartilaginous"],"summary":"A fibrocartilage pad joins the left and right pubic bones at the front of the pelvic ring. Distinguish central pain from a hip crease or inner thigh site.","links":["hipbones","sij","hipjoint","cartilaginous"],"sources":["ortho","classes"]},"tailjoint":{"id":"tailjoint","name":"Sacrococcygeal joint","type":"Joint","incoming":["sacrumarea","sacrum","pelvicpattern"],"aliases":["coccydynia"],"summary":"At the lower tip of the spine the sacrum meets the coccyx. Local pain when sitting can overlap with pelvic floor or other referred symptoms.","links":["sacrum","pelvicpattern","pudendal"],"sources":["vertebral","lumnew"]},"hipjoint":{"id":"hipjoint","name":"Hip joint","type":"Joint","incoming":["hip","buttock","hipbones","femur","pubic","obturator","movementterms","cartilage","pelvicpattern","hipknee","lateralhip"],"aliases":["acetabulofemoral","labrum"],"summary":"A deep ball and socket joins the femoral head to the acetabulum. The labrum rims the socket. Pain may be felt at the groin, thigh or knee.","links":["hipbones","femur","hipknee","lateralhip","movement"],"sources":["joint","limbnew","lumnew"]},"tibiofemoral":{"id":"tibiofemoral","name":"Knee joint","type":"Joint","incoming":["knee","femur","tibia","kneecap","saphenous","movementterms","cartilage","hipknee","kneeinjury"],"aliases":["ACL","PCL","MCL","LCL","meniscus"],"summary":"The femur meets the tibia through inner and outer compartments. Menisci distribute load. Cruciate ligaments limit forward and backward shift and collateral ligaments steady the sides.","links":["tibia","femur","kneecap","kneeinjury","ligament","cartilage"],"sources":["joint","knee"]},"kneecap":{"id":"kneecap","name":"Patellofemoral joint","type":"Joint","incoming":["knee","femur","patella","tibiofemoral","kneeinjury"],"aliases":["anterior knee"],"summary":"The patella tracks along the front of the femur. Stairs, squatting or prolonged sitting can bring out pain near the kneecap. A tendon or other joint can also hurt here.","links":["femur","patella","tibiofemoral","kneeinjury"],"sources":["joint","knee"]},"tibfib":{"id":"tibfib","name":"Tibiofibular joints","type":"Joint","incoming":["shin","ankle","tibia","fibula","fibrous","ankleinjury"],"summary":"Near the knee the fibular head meets the tibia. Near the ankle a ligament complex called a syndesmosis keeps the bones together. A high ankle sprain affects this complex.","links":["tibia","fibula","fibular","ankleinjury","fibrous"],"sources":["lower","spine","aa"]},"anklejoint":{"id":"anklejoint","name":"Ankle hinge","type":"Joint","incoming":["ankle","tibia","fibula","hindbones","subtalar","deepfib","sural","turnfoot","ankleinjury"],"aliases":["talocrural","mortise"],"summary":"The tibia and fibula form a socket around the talus. The foot moves up and down here. Ligaments stabilise both sides.","links":["tibia","fibula","hindbones","subtalar","ankleinjury"],"sources":["joint","aa"]},"subtalar":{"id":"subtalar","name":"Subtalar joint","type":"Joint","incoming":["ankle","heel","hindbones","anklejoint","turnfoot"],"aliases":["inversion","eversion"],"summary":"The talus sits above the calcaneus. With the midfoot this joint helps tilt the sole inward and outward on uneven ground.","links":["hindbones","midjoint","anklejoint","heelpattern"],"sources":["lower","joint","otherbg"]},"midjoint":{"id":"midjoint","name":"Midfoot and tarsometatarsal joints","type":"Joint","incoming":["foot","midbones","forebones","subtalar"],"aliases":["Lisfranc","Chopart"],"summary":"The talonavicular and calcaneocuboid joints connect the hindfoot to the midfoot. The tarsometatarsal line links the midfoot to the long metatarsals.","links":["hindbones","midbones","forebones","ankleinjury"],"sources":["lower","otherbg"]},"toejo":{"id":"toejo","name":"Toe joints","type":"Joint","incoming":["toes","forebones","forepain"],"aliases":["MTP","hallux"],"summary":"The metatarsophalangeal joints sit at the ball of the foot. The first bends during push-off. Interphalangeal joints bend the toes. A hot swollen toe needs prompt clinical review.","links":["forebones","forepain","hotjoint","oaform"],"sources":["lower","foot","sym"]},"special":{"id":"special","name":"Smell, vision and balance nerves","type":"Nerve","incoming":["head","eyecran"],"aliases":["olfactory","optic","vestibulocochlear"],"summary":"Cranial nerves I and II carry smell and vision. VIII carries hearing and balance information. Sudden changes in vision, balance or strength can need emergency care.","links":["eyecran","facialnerve","neuroexam"],"sources":["other","stroke"]},"eyecran":{"id":"eyecran","name":"Eye movement nerves","type":"Nerve","incoming":["head","special"],"aliases":["oculomotor","trochlear","abducens"],"summary":"III, IV and VI move the eyes. III also lifts the eyelid and controls pupil constriction. Double vision with sudden weakness or severe headache is an emergency.","links":["special","trigeminal","neuroexam"],"sources":["other","head","stroke"]},"trigeminal":{"id":"trigeminal","name":"Trigeminal nerve · V","type":"Nerve","incoming":["face","jaw","cranium","mandible","tmj","eyecran","facialnerve","jawpattern"],"aliases":["ophthalmic","maxillary","mandibular"],"summary":"V1 serves the forehead and cornea, V2 the cheek and upper teeth, V3 the jaw and lower teeth. V3 also powers chewing. Tooth and jaw disorders overlap here.","links":["mandible","tmj","facialnerve","jawpattern"],"sources":["cran","jaw"]},"facialnerve":{"id":"facialnerve","name":"Facial nerve · VII","type":"Nerve","incoming":["face","special","trigeminal","bulbar"],"summary":"Powers facial expression and contributes to taste. Face sensation mainly travels via V. Sudden facial droop needs an emergency stroke assessment.","links":["trigeminal","neuroexam"],"sources":["other","cran","stroke"]},"bulbar":{"id":"bulbar","name":"Throat, tongue and shoulder nerves","type":"Nerve","incoming":[],"aliases":["glossopharyngeal","vagus","accessory","hypoglossal"],"summary":"IX and X contribute to swallowing. X also serves the voice and internal organs. XI helps turn the head and lift the shoulders. XII moves the tongue. Sudden speech or swallowing trouble warrants emergency help.","links":["facialnerve","cervicalplex","scapula"],"sources":["other","stroke"]},"occipital":{"id":"occipital","name":"Occipital nerves","type":"Nerve","incoming":["head","atlas","sutures","neckpivot","cervicalplex","ctop"],"summary":"Greater occipital fibres mainly from C2 reach the back of the scalp. Lesser occipital branches serve the area behind the ear. Local pain can also arise in the upper neck.","links":["ctop","neckpivot","cranium"],"sources":["face"]},"cervicalplex":{"id":"cervicalplex","name":"Cervical plexus","type":"Nerve","incoming":["neck","bulbar","ctop","rootpath"],"aliases":["phrenic","supraclavicular"],"summary":"Upper cervical front branches form a network serving neck muscles, the skin near the ear, neck and collarbone, and the diaphragm via the phrenic nerve.","links":["ctop","brachial","occipital"],"sources":["nerve2"]},"brachial":{"id":"brachial","name":"Brachial plexus","type":"Nerve","incoming":["neck","cervicalplex","longthoracic","suprascapular","axillary","musculocutaneous","radial","median","ulnar","c5","c6","c7","c8","t1","rootpath","radicular"],"summary":"Usually C5–T1. The roots combine into trunks, divisions and cords, then split into named nerves. Mixed findings across several hand and arm nerves can prompt plexus assessment.","links":["c5","c6","c7","c8","t1","axillary","median","ulnar","radial","musculocutaneous","emg"],"sources":["plexus","au"]},"longthoracic":{"id":"longthoracic","name":"Long thoracic nerve","type":"Nerve","incoming":["blade","scapula"],"summary":"C5–C7 contributions power serratus anterior, holding the shoulder blade against the rib cage. Winging has several possible mechanisms.","links":["brachial","scapula","cuff"],"sources":["au","plexus"]},"suprascapular":{"id":"suprascapular","name":"Suprascapular nerve","type":"Nerve","incoming":["blade"],"summary":"Supplies supraspinatus and infraspinatus for arm elevation and outward rotation. Weakness overlaps a rotator cuff injury.","links":["brachial","cuff","c5"],"sources":["au","plexus"]},"axillary":{"id":"axillary","name":"Axillary nerve","type":"Nerve","incoming":["shoulder","arm","humerus","shoulderjoint","brachial","c5","cuff"],"summary":"Mainly C5–C6. Curves around the upper humerus, powers deltoid and supplies a patch of outer shoulder skin. New numbness after dislocation needs prompt assessment.","links":["brachial","shoulderjoint","c5","humerus"],"sources":["au","plexus"]},"musculocutaneous":{"id":"musculocutaneous","name":"Musculocutaneous nerve","type":"Nerve","incoming":["arm","brachial","c5","c6"],"aliases":["lateral antebrachial cutaneous"],"summary":"Fibres from C5–C7 usually reach this nerve via the lateral cord of the brachial plexus. It supplies elbow flexors, then continues as the lateral antebrachial cutaneous nerve carrying sensation from the outer forearm.","links":["brachial","elbowjoint","c5","c6"],"sources":["musclepath","plexus","au"]},"radial":{"id":"radial","name":"Radial nerve","type":"Nerve","incoming":["arm","elbow","forearm","hand","humerus","brachial","c6","c7","nervebuild","elbowload"],"aliases":["posterior interosseous","wrist drop"],"summary":"From the posterior cord of the brachial plexus. Powers elbow, wrist and finger extension at different levels. The superficial branch serves the back of the thumb side of the hand. A deep branch lesion can spare sensation.","links":["brachial","humerus","c7","elbowload","neuroexam"],"sources":["plexus","au","perip"]},"median":{"id":"median","name":"Median nerve","type":"Nerve","incoming":["forearm","wrist","hand","fingers","thumbjoint","brachial","c6","c7","c8","nervebuild","carpal"],"aliases":["anterior interosseous"],"summary":"Passes down the forearm and through the carpal tunnel. Helps thumb opposition. Sensation includes the palm side of thumb, index, middle and adjacent half of the ring finger. The anterior interosseous branch is motor.","links":["brachial","carpal","c6","c7","thumbjoint"],"sources":["au","plexus"]},"ulnar":{"id":"ulnar","name":"Ulnar nerve","type":"Nerve","incoming":["elbow","forearm","wrist","hand","fingers","ulna","elbowjoint","knuckles","brachial","c8","t1","cubital"],"aliases":["Guyon canal"],"summary":"Mostly C8–T1. Passes behind the inner elbow and through Guyon’s canal at the wrist. Supplies most small hand muscles, little finger and adjacent ring finger. Compare hand spread with forearm sensation.","links":["brachial","c8","t1","cubital","knuckles"],"sources":["au","plexus"]},"intercostal":{"id":"intercostal","name":"Intercostal and subcostal nerves","type":"Nerve","incoming":["chest","thorax","abdomen","ribcage","ribjoint","thoroot","rootpath","chestpattern"],"summary":"Thoracic front branches run along ribs as intercostal nerves. Lower ones continue into the abdominal wall. T12 runs below the last rib. A painful band can come from nerve, muscle, ribs or internal organs.","links":["thoroot","ribjoint","chestpattern"],"sources":["nerve2","inter","thnew"]},"lumbarplex":{"id":"lumbarplex","name":"Lumbar plexus","type":"Nerve","incoming":["groinnerve","lateralnerve","femoral","obturator","sacralplex","l1","l2","l3","l4","rootpath"],"summary":"Mainly L1–L4 within and alongside the psoas. Branches serve the lower abdominal wall, groin, front and inner thigh, and inner lower leg. L4 also contributes to the sacral network.","links":["groinnerve","lateralnerve","femoral","obturator","sacralplex"],"sources":["lplexus","limbplex"]},"groinnerve":{"id":"groinnerve","name":"Lower abdominal and groin nerves","type":"Nerve","incoming":["abdomen","pelvis","lumbarplex","l1"],"aliases":["ilioinguinal","iliohypogastric","genitofemoral"],"summary":"Iliohypogastric and ilioinguinal branches arise largely from L1. The genitofemoral nerve draws on L1–L2. Their territories overlap in the lower abdomen, groin and upper thigh.","links":["l1","lumbarplex","pelvicpattern"],"sources":["lplexus","limbplex"]},"lateralnerve":{"id":"lateralnerve","name":"Lateral femoral cutaneous nerve","type":"Nerve","incoming":["hip","thigh","lumbarplex","l2","lateralhip"],"aliases":["meralgia paresthetica"],"summary":"L2–L3 sensory branch near the inguinal ligament. Outer thigh burning without muscle weakness may prompt assessment for meralgia paraesthetica. True weakness suggests a broader problem.","links":["lumbarplex","l2","lateralhip","neuroexam"],"sources":["lplexus","al"]},"femoral":{"id":"femoral","name":"Femoral nerve","type":"Nerve","incoming":["thigh","knee","patella","lumbarplex","saphenous","l2","l3","l4","hipknee","reflex"],"summary":"L2–L4. Runs under the inguinal ligament, supports knee extension and supplies front thigh sensation. Its saphenous branch reaches the inner lower leg. The knee reflex can change.","links":["lumbarplex","l3","l4","saphenous","patella"],"sources":["limbplex","branch","perip"]},"saphenous":{"id":"saphenous","name":"Saphenous nerve","type":"Nerve","incoming":["knee","shin","femoral","l4"],"summary":"A sensory branch of the femoral nerve travelling by the inner knee toward the medial ankle. An isolated lesion should spare knee extension.","links":["femoral","l4","tibiofemoral"],"sources":["branch","limbplex"]},"obturator":{"id":"obturator","name":"Obturator nerve","type":"Nerve","incoming":["thigh","lumbarplex","l3"],"summary":"L2–L4. Travels through the pelvic wall to thigh adductors. Inner thigh sensory supply varies. Compare weakness pulling the thigh inward with hip pain.","links":["lumbarplex","l3","hipjoint"],"sources":["limbplex","branch"]},"sacralplex":{"id":"sacralplex","name":"Sacral plexus","type":"Nerve","incoming":["lumbarplex","gluteal","posterior","sciatic","pudendal","rootpath"],"summary":"Lumbar contributions join sacral branches on the pelvic wall. The network supplies the buttock, posterior thigh, much of the lower leg and pelvic region.","links":["lumbarplex","sciatic","gluteal","pudendal","posterior"],"sources":["limbplex","lplexus","addn"]},"gluteal":{"id":"gluteal","name":"Superior and inferior gluteal nerves","type":"Nerve","incoming":["hip","buttock","sacralplex","l5","lateralhip"],"summary":"The superior branch powers gluteus medius and minimus for pelvic stability and hip abduction. The inferior branch powers gluteus maximus for hip extension when rising.","links":["sacralplex","lateralhip","l5"],"sources":["addn","limbplex"]},"posterior":{"id":"posterior","name":"Posterior femoral cutaneous nerve","type":"Nerve","incoming":["buttock","thigh","sacralplex"],"summary":"Mainly S1–S3. Supplies skin along the back of the thigh and part of the lower buttock. A nearby sciatic lesion has a different motor distribution.","links":["sacralplex","sciatic","sacral"],"sources":["addn","limbplex"]},"sciatic":{"id":"sciatic","name":"Sciatic nerve","type":"Nerve","incoming":["buttock","thigh","sacralplex","posterior","fibular","tibial","l5","s1","sacral","nervebuild","radicular","footdrop"],"summary":"L4–S3. Runs deep in the buttock into the back of the thigh, supplies hamstrings and divides into tibial and common fibular components. Leg pain called sciatica often begins at a root.","links":["sacralplex","l5","s1","tibial","fibular","radicular"],"sources":["limbplex","al","lumnew"]},"fibular":{"id":"fibular","name":"Common fibular nerve","type":"Nerve","incoming":["knee","shin","fibula","tibfib","sciatic","deepfib","superficial","l5","footdrop"],"aliases":["common peroneal"],"summary":"Wraps around the fibular neck. Weak ankle lift and outward movement, or tingling over the outer shin and top of the foot can follow compression there.","links":["sciatic","fibula","deepfib","superficial","footdrop","l5"],"sources":["al","perip"]},"deepfib":{"id":"deepfib","name":"Deep fibular nerve","type":"Nerve","incoming":["foot","toes","fibular","superficial"],"aliases":["deep peroneal"],"summary":"Powers foot and toe lift. A small sensory patch lies between the first two toes. Pressure at the front of the ankle can affect the distal branch.","links":["fibular","footdrop","anklejoint"],"sources":["al","branch"]},"superficial":{"id":"superficial","name":"Superficial fibular nerve","type":"Nerve","incoming":["foot","fibular","sural"],"aliases":["superficial peroneal"],"summary":"Supplies the muscles turning the sole outward and much of the top of the foot. The first toe web space usually belongs to the deep branch.","links":["fibular","deepfib","sural"],"sources":["al","branch"]},"tibial":{"id":"tibial","name":"Tibial nerve","type":"Nerve","incoming":["calf","ankle","heel","sciatic","plantar","s1","heelpattern"],"aliases":["tarsal tunnel"],"summary":"Behind the knee and calf, it powers push-off. It passes behind the inner ankle through the tarsal tunnel to plantar branches serving the sole.","links":["sciatic","s1","plantar","heelpattern"],"sources":["al","branch"]},"plantar":{"id":"plantar","name":"Medial and lateral plantar nerves","type":"Nerve","incoming":["foot","toes","tibial","forepain"],"summary":"Tibial branches divide the sole into overlapping territories. Digital branches extend toward the toes. Burning here can coexist with load-related forefoot pain.","links":["tibial","forepain","heelpattern"],"sources":["branch","foot"]},"sural":{"id":"sural","name":"Sural nerve","type":"Nerve","incoming":["calf","ankle","superficial","s1"],"summary":"Sensory nerve along the back and outside of the lower leg. Passes behind the outer ankle to the lateral foot. An isolated problem should spare foot strength.","links":["s1","superficial","anklejoint"],"sources":["al","branch"]},"pudendal":{"id":"pudendal","name":"Pudendal nerve","type":"Nerve","incoming":["pelvis","saddle","tailjoint","sacralplex","sacral","caudaeq","pelvicpattern"],"summary":"S2–S4. Carries skin sensation in the perineum and motor fibres for the external sphincters. New saddle numbness or bladder changes with spinal symptoms need emergency assessment.","links":["sacralplex","sacral","caudaeq","pelvicpattern"],"sources":["pel","cauda"]},"ctop":{"id":"ctop","name":"C1–C4 · upper neck","type":"Spinal root","incoming":["head","neck","neckpivot","occipital","cervicalplex"],"aliases":["C1","C2","C3","C4"],"summary":"C1 has no standard skin test point. C2 includes the back of the head, C3 above the collarbone and C4 the shoulder cap. C3–C5 contribute to diaphragm movement. No single routine limb reflex.","links":["occipital","cervicalplex","neckpivot"],"sources":["skin","nerve2","face"]},"c5":{"id":"c5","name":"C5 · outer upper arm","type":"Spinal root","incoming":["neck","shoulder","blade","arm","brachial","suprascapular","axillary","musculocutaneous","c6","cuff","reflex"],"summary":"Shoulder lift and elbow bend. Biceps reflex may diminish. C4–C5 disc level. Compare shoulder movement and the axillary nerve.","links":["brachial","axillary","musculocutaneous","cuff","c6"],"sources":["cervnew","plexus"]},"c6":{"id":"c6","name":"C6 · thumb and outer forearm","type":"Spinal root","incoming":["neck","shoulder","arm","elbow","forearm","hand","fingers","brachial","musculocutaneous","median","c5","c7","carpal"],"summary":"Wrist extension and elbow bend. Brachioradialis reflex near the wrist. C5–C6 disc level. A thumb symptom also occurs with local nerve compression.","links":["brachial","radial","musculocutaneous","median","carpal","c5"],"sources":["cervnew","au"]},"c7":{"id":"c7","name":"C7 · middle finger","type":"Spinal root","incoming":["neck","arm","elbow","hand","fingers","brachial","radial","median","reflex"],"summary":"Elbow extension and wrist flexion. Triceps reflex. C6–C7 disc level. Compare radial nerve function and adjacent root findings.","links":["brachial","radial","median","c6"],"sources":["cervnew","au"]},"c8":{"id":"c8","name":"C8 · little finger side","type":"Spinal root","incoming":["neck","hand","fingers","brachial","ulnar","t1","cubital"],"summary":"Finger bending and grip. Exits between C7 and T1. No reliable single routine reflex. Compare symptoms in the inner forearm with the ulnar hand.","links":["brachial","median","ulnar","t1","cubital"],"sources":["cervnew","au"]},"t1":{"id":"t1","name":"T1 · inner elbow and forearm","type":"Spinal root","incoming":["neck","forearm","hand","fingers","brachial","ulnar","c8","cubital"],"summary":"Small hand muscles spread and draw fingers together. T1–T2 exit. This function overlaps C8. The ulnar nerve alone does not supply the inner forearm skin.","links":["brachial","c8","ulnar","cubital"],"sources":["skin","cervnew","plexus"]},"thoroot":{"id":"thoroot","name":"T2–T12 · trunk","type":"Spinal root","incoming":["chest","thorax","abdomen","intercostal","cord"],"aliases":["T2","T3","T4","T5","T6","T7","T8","T9","T10","T11","T12"],"summary":"Approximate landmarks include the armpit at T2, fourth intercostal space at T4, tip of the breastbone at T6, navel at T10 and groin line at T12. Intercostal and abdominal functions overlap. Check for gait or reflex changes below a suspected cord lesion.","links":["intercostal","ribjoint","chestpattern","cord"],"sources":["skin","thnew","inter"]},"l1":{"id":"l1","name":"L1 · groin","type":"Spinal root","incoming":["lumbar","groinnerve"],"summary":"Groin and upper thigh. Hip flexion is shared. An L1–L2 foraminal lesion can affect the exiting root. Hip and abdominal causes need consideration.","links":["lumbarplex","groinnerve","hipknee"],"sources":["lumnew","lplexus","nerve2"]},"l2":{"id":"l2","name":"L2 · upper front thigh","type":"Spinal root","incoming":["lumbar","thigh","lateralnerve"],"summary":"Hip flexion, shared with nearby roots. No isolated tendon reflex. Typical descending root at L1–L2. Compare hip movement and sensation over the outer thigh.","links":["lumbarplex","femoral","lateralnerve","hipknee"],"sources":["lumnew","skin","discsrc"]},"l3":{"id":"l3","name":"L3 · inner knee","type":"Spinal root","incoming":["lumbar","thigh","knee","femoral","obturator","l4","hipknee","reflex"],"summary":"Knee straightening and thigh adduction. Knee reflex may diminish. Typical descending root at L2–L3. Hip disease and local knee causes often overlap here.","links":["lumbarplex","femoral","obturator","hipknee","l4"],"sources":["lumnew","skin","discsrc"]},"l4":{"id":"l4","name":"L4 · inner shin and ankle","type":"Spinal root","incoming":["lumbar","thigh","shin","ankle","disc","femoral","saphenous","l3","reflex"],"summary":"Knee extension and some ankle lifting. Patellar reflex. L3–L4 canal or L4–L5 exit. Compare the sensory-only saphenous nerve.","links":["lumbarplex","femoral","saphenous","l3","disc"],"sources":["lumnew","skin","discsrc"]},"l5":{"id":"l5","name":"L5 · top of foot","type":"Spinal root","incoming":["lumbar","buttock","shin","foot","toes","disc","gluteal","sciatic","fibular","s1","turnfoot","dermatome","footdrop"],"summary":"Big toe and ankle lift, turning the sole inward and moving the hip outward. No dependable standard ankle or knee reflex. Commonly at L4–L5 in the canal. Compare a fibular nerve lesion near the knee.","links":["sciatic","fibular","gluteal","footdrop","disc"],"sources":["lumnew","skin","perip","discsrc"]},"s1":{"id":"s1","name":"S1 · calf and outer foot","type":"Spinal root","incoming":["lumbar","buttock","calf","ankle","heel","foot","toes","sciatic","tibial","sural","turnfoot","dermatome","heelpattern","reflex"],"summary":"Back of calf, outer heel or sole. Pushing down through the toes and Achilles reflex. Typical descending root at L5–S1. Compare Achilles tendon and tibial nerve.","links":["sciatic","tibial","sural","heelpattern","l5"],"sources":["lumnew","skin","heel2"]},"sacral":{"id":"sacral","name":"S2–S5 · back of thigh and saddle","type":"Spinal root","incoming":["sacrumarea","pelvis","saddle","sacrum","posterior","pudendal","caudaeq"],"aliases":["S2","S3","S4","S5"],"summary":"S2 behind the knee, S3 at the buttock fold, S4–S5 around the anus. Knee bending is shared. S2–S4 contribute to sphincter control and sacral reflexes. New saddle, bladder or bowel changes with spinal symptoms need emergency assessment.","links":["pudendal","caudaeq","sacrum","sciatic"],"sources":["skin","lumnew","pel","cauda"]},"bone":{"id":"bone","name":"How a bone is built","type":"Term","incoming":["bonecover","stressinjury"],"aliases":["spongy bone","cancellous bone","cortex","trabeculae"],"summary":"Compact cortical bone forms a firm outer shell. Inside, a lighter lattice of trabecular bone surrounds spaces for marrow. In a long bone such as the femur, the shaft is the diaphysis and the wider ends are the epiphyses.","links":["bonecover","femur","tibia","humerus","vertebrae","imaging","stressinjury"],"sources":["bonestruct"]},"bonecover":{"id":"bonecover","name":"Periosteum and bone surfaces","type":"Term","incoming":["bone"],"summary":"The periosteum is the connective tissue covering most of the outer bone. At a typical moving joint, cartilage covers the articulating ends. Nerves and blood vessels enter bone through openings called foramina.","links":["bone","cartilage","tendon","ligament","synovial"],"sources":["bonestruct","syn"]},"capsule":{"id":"capsule","name":"Joint capsule and synovium","type":"Term","incoming":[],"aliases":["joint lining","synovial fluid","joint effusion"],"summary":"In a synovial joint, an outer fibrous capsule encloses the cavity. Its inner lining, the synovium, produces fluid that lubricates the cartilage surfaces. Ligaments help restrain motion. Fluid can build up inside the joint or in a nearby bursa.","links":["synovial","cartilage","ligament","bursa","synovitis","fluid","hotjoint","movement"],"sources":["syn","exam"]},"movementterms":{"id":"movementterms","name":"Bending, straightening and rotation","type":"Term","incoming":[],"aliases":["flexion","extension","abduction","adduction"],"summary":"Flexion usually bends a limb joint and extension straightens it. At a shoulder or hip, abduction moves a limb away from the midline and adduction brings it in. Rotation turns it around its long axis. Describe what you could do before the change.","links":["plane","shoulderjoint","hipjoint","elbowjoint","tibiofemoral","movement","turnfoot"],"sources":["moves","exp"]},"turnfoot":{"id":"turnfoot","name":"Turning a foot or forearm","type":"Term","incoming":["movementterms"],"aliases":["dorsiflexion","plantarflexion","inversion","eversion","supination","pronation"],"summary":"Dorsiflexion raises the forefoot toward the shin. Plantar flexion points it down. Inversion turns the sole inward and eversion outward. With the elbow bent at the side, forearm supination turns the palm up and pronation turns it down.","links":["anklejoint","subtalar","pivot","footdrop","l5","s1","movement"],"sources":["moves","perip"]},"nervebuild":{"id":"nervebuild","name":"Inside a peripheral nerve","type":"Term","incoming":["myelin"],"aliases":["nerve sheath","fascicle","epineurium","axon"],"summary":"An axon carries electrical signals along a nerve cell. Endoneurium wraps individual fibres, perineurium wraps bundles called fascicles, and epineurium encloses the nerve. Nerves can contain sensory, motor and autonomic fibres.","links":["myelin","rootpath","radial","sciatic","median","emg","smallfibre"],"sources":["axis","pns","pn"]},"myelin":{"id":"myelin","name":"Myelin and nerve conduction","type":"Term","incoming":["nervebuild","smallfibre"],"aliases":["Schwann cell","node of Ranvier","oligodendrocyte"],"summary":"Schwann cells wrap segments of many peripheral axons in insulating myelin. Gaps between segments are nodes of Ranvier. In the brain and spinal cord, oligodendrocytes produce myelin. Some small fibres lack this covering.","links":["nervebuild","emg","cord","smallfibre","polyneuropathy"],"sources":["axis","small"]},"rootpath":{"id":"rootpath","name":"Roots, branches and plexuses","type":"Term","incoming":["nervebuild"],"aliases":["ramus","rami","dorsal root ganglion","DRG","ventral root","afferent","efferent"],"summary":"A dorsal root brings sensation toward the cord. Many sensory cell bodies sit in the dorsal root ganglion. A ventral root carries motor output away. Their union forms a mixed spinal nerve. Its back branch serves deep back muscles and skin. Many front branches join networks called plexuses.","links":["cord","dermatome","radicular","cervicalplex","brachial","lumbarplex","sacralplex","intercostal","reflex"],"sources":["nerve2","pns"]},"nociception":{"id":"nociception","name":"Pain signals and pain experience","type":"Term","incoming":["nociceptive","neuropathic","nociplastic","alteredtouch"],"aliases":["nociceptor","pain mechanisms"],"summary":"Nociception is neural processing of potentially tissue-damaging events. Pain is a personal experience affected by biological, psychological and social factors. Several mechanisms may coexist. A log describes experience and circumstances. It cannot determine a pain mechanism.","links":["nociceptive","neuropathic","nociplastic","alteredtouch","mapmethod","referral"],"sources":["painlang"]},"nociceptive":{"id":"nociceptive","name":"Nociceptive pain","type":"Term","incoming":["nociception","nociplastic"],"summary":"A threatened or injured non-nerve tissue can activate specialised sensory endings. A painful ligament sprain is one example. Note the injury, local swelling and how function changed.","links":["nociception","ligament","ankleinjury","stressinjury","movement"],"sources":["painlang","aa"]},"neuropathic":{"id":"neuropathic","name":"Neuropathic pain","type":"Term","incoming":["nociception","nociplastic","alteredtouch","smallfibre"],"aliases":["nerve pain"],"summary":"This term requires a lesion or disease affecting the sensory nervous system. A burning sensation or a patch of pins and needles alone is insufficient. A clinician checks the distribution and looks for supporting signs or test findings.","links":["nociception","para","radicular","polyneuropathy","neuroexam","emg","smallfibre"],"sources":["painlang","pn"]},"nociplastic":{"id":"nociplastic","name":"Nociplastic pain","type":"Term","incoming":["nociception"],"summary":"Altered processing of potentially damaging signals can contribute to pain when neither tissue damage nor a lesion of sensory pathways clearly accounts for it. A normal scan or many marked sites cannot establish this mechanism.","links":["nociception","nociceptive","neuropathic","alteredtouch","history"],"sources":["painlang"]},"alteredtouch":{"id":"alteredtouch","name":"Allodynia and hyperalgesia","type":"Term","incoming":["nociception","nociplastic"],"aliases":["touch sensitivity","sensitive skin"],"summary":"Allodynia means something usually painless, such as a light touch, hurts. Hyperalgesia means a normally painful stimulus hurts more than expected. Both describe an experience. Record what you noticed without deliberately provoking pain.","links":["para","nociception","neuropathic","history"],"sources":["painlang"]},"fibrous":{"id":"fibrous","name":"Fibrous joint","type":"Term","incoming":["sutures","pivot","tibfib"],"summary":"Dense connective tissue binds bones without a joint cavity. Skull sutures allow almost no movement. A syndesmosis can allow a little give between long bones.","links":["sutures","tibfib","pivot"],"sources":["spine","classes"]},"cartilaginous":{"id":"cartilaginous","name":"Cartilaginous joint","type":"Term","incoming":["pubic"],"summary":"Cartilage links the bones. In a symphysis a fibrocartilage pad permits limited motion under load. Examples include the pubic symphysis and joints between vertebral bodies.","links":["pubic","disc","cartilage"],"sources":["classes","vertebral","ortho"]},"synovial":{"id":"synovial","name":"Synovial joint","type":"Term","incoming":["tmj","neckpivot","shoulderjoint","bonecover","capsule","cartilage","oaform"],"summary":"A capsule encloses a fluid-filled cavity. Articular cartilage covers the bone ends. Shapes include plane, hinge, pivot, saddle, condyloid and ball-and-socket joints.","links":["cartilage","ligament","synovitis","shoulderjoint","pivot","thumbjoint"],"sources":["syn","joint"]},"cartilage":{"id":"cartilage","name":"Cartilage, meniscus and labrum","type":"Term","incoming":["tibiofemoral","bonecover","capsule","cartilaginous","synovial"],"summary":"Smooth articular cartilage distributes pressure. A meniscus is a fibrocartilage pad between surfaces. A labrum deepens a socket. A structural change alone does not measure pain.","links":["synovial","tibiofemoral","shoulderjoint","hipjoint"],"sources":["joint","oa"]},"ligament":{"id":"ligament","name":"Ligament and sprain","type":"Term","incoming":["tibiofemoral","bonecover","capsule","nociceptive","synovial","kneeinjury","ankleinjury"],"summary":"A ligament links bones and limits excessive motion. A sprain is a ligament injury. A giving-way sensation can also occur with pain or muscle weakness.","links":["tendon","ankleinjury","kneeinjury"],"sources":["syn","aa","knee"]},"tendon":{"id":"tendon","name":"Tendon, enthesis and strain","type":"Term","incoming":["bonecover","ligament","cuff","elbowload","wristinjury","heelpattern","reflex","movement"],"summary":"A tendon transmits muscle force to bone. The enthesis is the attachment site. A strain affects muscle or tendon. Note which load or movement provokes pain.","links":["bursa","cuff","elbowload","heelpattern"],"sources":["syn","newe","heel2"]},"bursa":{"id":"bursa","name":"Bursa and bursitis","type":"Term","incoming":["capsule","tendon","elbowload","lateralhip"],"summary":"A small fluid sac reduces friction between moving tissues. Swelling over a bony point can be outside the joint. Infection may look similar.","links":["elbowload","lateralhip","hotjoint"],"sources":["syn","newe","limbnew"]},"synovitis":{"id":"synovitis","name":"Synovitis and effusion","type":"Term","incoming":["knuckles","fingerjoints","capsule","synovial","inflammatory","hotjoint","movement"],"summary":"Synovitis is inflammation of the lining. Effusion means excess joint fluid. Soft swelling, warmth, stiffness after rest and limits in several movements can be clues.","links":["inflammatory","hotjoint","fluid","movement"],"sources":["exp","exam","ra"]},"plane":{"id":"plane","name":"Anatomical directions","type":"Term","incoming":["movementterms"],"summary":"Proximal is toward the trunk and distal farther away. Medial is toward the body midline and lateral away. Palmar and plantar mean palm and sole. Dorsal hand or foot means the back of the hand or top of the foot.","links":["movement","dermatome"],"sources":["directions","upper","lower"]},"cord":{"id":"cord","name":"Spinal cord and myelopathy","type":"Term","incoming":["neck","thorax","vertebrae","thoroot","myelin","rootpath","caudaeq","reflex","spinalexam","emergency"],"summary":"The cord carries signals to and from many levels. Dysfunction can cause hand clumsiness, brisk reflexes or changes in walking below a lesion. New gait or coordination loss requires emergency assessment.","links":["caudaeq","spinalexam","vertebrae","thoroot"],"sources":["nerve2","thnew","stroke2"]},"caudaeq":{"id":"caudaeq","name":"Cauda equina","type":"Term","incoming":["lumbar","sacrumarea","saddle","pudendal","sacral","cord","mri","emergency"],"summary":"The adult cord usually ends around L1–L2. Lower roots descend together in the canal. Compression affecting saddle sensation, bladder, bowel or sexual function can require emergency MRI and surgery.","links":["cord","sacral","pudendal","disc","emergency"],"sources":["nerve2","cauda","safety"]},"dermatome":{"id":"dermatome","name":"Dermatome and myotome","type":"Term","incoming":["rootpath","plane","radicular","mapmethod","neuroexam"],"summary":"A dermatome describes a root’s skin territory. A myotome describes its contribution to movement. Adjacent roots overlap. In Albert’s study clinicians could not reliably separate L5 and S1 using pain drawings alone.","links":["radicular","neuroexam","l5","s1","mapmethod"],"sources":["skin","derms","nerve2"]},"radicular":{"id":"radicular","name":"Radicular pain and radiculopathy","type":"Term","incoming":["neck","lumbar","disc","sciatic","rootpath","neuropathic","dermatome","para","referral","walking","spinalexam","emg"],"summary":"Pain can travel from an irritated root without measurable weakness. Radiculopathy means impaired root function, with possible strength, reflex or sensory changes. A mixed peripheral nerve contains fibres from more than one root.","links":["dermatome","emg","referral","sciatic","brachial"],"sources":["lumnew","perip","nerve2"]},"para":{"id":"para","name":"Tingling and numbness","type":"Term","incoming":["neuropathic","alteredtouch","mapmethod","polyneuropathy","neuroexam"],"summary":"Paraesthesia is an unusual sensation such as pins and needles. Numbness suggests reduced sensation. Record these separately from pain and distinguish a weak movement from one avoided because it hurts.","links":["neuroexam","polyneuropathy","radicular"],"sources":["pn","au"]},"referral":{"id":"referral","name":"Referred pain","type":"Term","incoming":["abdomen","facet","sij","nociception","radicular","chestpattern","hipknee"],"summary":"The location felt may differ from the source. Hip problems can be felt at the knee. Internal organs can also refer pain. Movement, sensation and reflex findings help separate possibilities.","links":["hipknee","chestpattern","radicular","movement"],"sources":["lumnew","exam","heart"]},"mapmethod":{"id":"mapmethod","name":"Reading a pain map","type":"Term","incoming":["nociception","dermatome","history"],"summary":"Use your own left and right. Mark what you felt before consulting a diagram. In the Michigan Body Map study, clearer side labels and two views improved accuracy. This tracker has not been clinically validated. A 0–10 score describes personal intensity, not tissue damage.","links":["dermatome","para","history","emergency"],"sources":["pr","num","derms"]},"stressinjury":{"id":"stressinjury","name":"Bone stress injury","type":"Pattern","incoming":["bone","nociceptive"],"aliases":["stress fracture","bone stress reaction"],"summary":"Localised bone pain and reduced function after a load increase deserve prompt assessment. A stress injury can progress to a fracture. Early radiographs may miss it. MRI can clarify persistent suspicion. The site matters, particularly the femoral neck. Inability to bear weight needs emergency care.","links":["bone","femur","tibia","forebones","hip","shin","foot","imaging","mri","emergency"],"sources":["stress","sym"]},"jawpattern":{"id":"jawpattern","name":"Jaw pain with chewing","type":"Pattern","incoming":["face","jaw","mandible","tmj","trigeminal"],"summary":"Note locking, reduced opening, tooth symptoms and pain in front of the ear. Painless clicking can be normal. A new headache with jaw pain on chewing needs urgent assessment. Chest discomfort spreading to the jaw is an emergency.","links":["tmj","trigeminal","history","chestpattern"],"sources":["jaw","head","heart"]},"chestpattern":{"id":"chestpattern","name":"Pain around the ribs","type":"Pattern","incoming":["jaw","chest","thorax","ribcage","ribjoint","intercostal","thoroot","referral","jawpattern"],"summary":"Pain may follow movement, a sensitive rib junction or an irritated thoracic nerve. Reproduction by touch does not safely exclude heart or lung disease. New pressure, breathlessness or pain spreading to arm, jaw or back needs emergency help.","links":["ribjoint","intercostal","referral","emergency"],"sources":["heart","cost","thnew"]},"cuff":{"id":"cuff","name":"Reaching or lifting the arm","type":"Pattern","incoming":["shoulder","blade","arm","scapula","acjoint","shoulderjoint","longthoracic","suprascapular","c5","tendon"],"aliases":["adhesive capsulitis"],"summary":"Rotator cuff tendons stabilise the shoulder. Overhead pain or weakness can overlap C5 or an axillary nerve problem. Loss of guided movement as well as active movement may suggest joint restriction such as frozen shoulder.","links":["shoulderjoint","acjoint","c5","axillary","movement","tendon"],"sources":["ashi","cervnew"]},"elbowload":{"id":"elbowload","name":"Pain with gripping","type":"Pattern","incoming":["elbow","forearm","elbowjoint","radial","tendon","bursa"],"aliases":["tennis elbow","golfer’s elbow","epicondylitis"],"summary":"Outer elbow pain with wrist extension can involve extensor tendons. Inner pain can involve flexor tendons or ulnar nerve. Soft swelling over the tip suggests the olecranon bursa. Describe whether numbness travels into fingers.","links":["elbowjoint","tendon","cubital","radial","bursa","movement"],"sources":["newe","au"]},"cubital":{"id":"cubital","name":"Ring and little finger symptoms","type":"Pattern","incoming":["elbow","hand","ulnar","c8","t1","elbowload"],"aliases":["cubital tunnel"],"summary":"Bent-elbow pressure and palm pressure can affect the ulnar nerve at different levels. Report which surface and fingers are affected. Forearm sensory loss or wider weakness can point higher, including C8–T1 or plexus involvement.","links":["ulnar","c8","t1","neuroexam","emg"],"sources":["au","perip","cervnew"]},"carpal":{"id":"carpal","name":"Night tingling in the hand","type":"Pattern","incoming":["wrist","hand","carpus","wristjoint","median","c6"],"aliases":["carpal tunnel","CTS"],"summary":"Thumb, index and middle finger symptoms can reflect median compression at the wrist. Thumb-base pain on pinching or tingling extending from the neck warrants comparison with local joints and roots. Report grip loss or dropping objects.","links":["median","thumbjoint","c6","neuroexam","emg"],"sources":["au","ap","cervnew"]},"wristinjury":{"id":"wristinjury","name":"Thumb-side wrist pain","type":"Pattern","incoming":["wrist","carpus","wristjoint","thumbjoint","imaging"],"aliases":["snuffbox"],"summary":"After a fall, focal pain in the hollow at the thumb base can indicate a scaphoid injury even with normal initial X-rays. Seek prompt assessment. With repeated thumb movement, tendon irritation such as de Quervain disease can look similar.","links":["wristjoint","carpus","thumbjoint","imaging","tendon"],"sources":["ap"]},"pelvicpattern":{"id":"pelvicpattern","name":"Buttock or pelvic pain","type":"Pattern","incoming":["sacrumarea","pelvis","buttock","sij","tailjoint","groinnerve","pudendal"],"summary":"A rear pelvic dimple, sitting bone and outer hip are separate landmarks. Stairs, prolonged sitting or rolling in bed may help distinguish load patterns. A clinician considers spine, hip, pelvic organs and a cluster of SI joint tests.","links":["sij","hipjoint","tailjoint","pudendal","spinalexam"],"sources":["sacro","lumnew","limbnew"]},"hipknee":{"id":"hipknee","name":"Groin, thigh and knee pain","type":"Pattern","incoming":["lumbar","pelvis","hip","thigh","knee","hipjoint","l1","l2","l3","referral"],"summary":"An aching knee can reflect the hip, especially with groin symptoms or painful hip rotation. Compare knee swelling or locking, hip motion and any inner-leg sensory change. L3–L4 and femoral pathways can overlap here.","links":["hipjoint","tibiofemoral","l3","femoral","movement","referral"],"sources":["lumnew","limbnew"]},"lateralhip":{"id":"lateralhip","name":"Outer hip or thigh pain","type":"Pattern","incoming":["hip","femur","hipjoint","lateralnerve","gluteal","bursa"],"aliases":["greater trochanteric pain"],"summary":"Focal tenderness on the outer hip while lying on that side can involve gluteal tendons or bursa. A burning patch without weakness may involve the lateral femoral cutaneous nerve. Symptoms can coexist with lumbar disease.","links":["hipjoint","bursa","lateralnerve","gluteal","movement"],"sources":["limbnew","al","lumnew"]},"kneeinjury":{"id":"kneeinjury","name":"Knee swelling, locking or giving way","type":"Pattern","incoming":["knee","tibiofemoral","kneecap","ligament"],"summary":"Record a twist or impact, timing of swelling, whether the knee truly stops straightening and whether walking is possible. Meniscus, ligament, kneecap and bone injuries overlap. A hot swollen knee also raises infection or crystal questions.","links":["tibiofemoral","kneecap","ligament","hotjoint","imaging"],"sources":["knee","sym"]},"walking":{"id":"walking","name":"Leg symptoms with walking","type":"Pattern","incoming":["lumbar","buttock","shin","calf","vascular"],"aliases":["claudication","stenosis"],"summary":"Standing or walking symptoms relieved by leaning forward can accompany lumbar canal narrowing. Calf symptoms that ease simply by stopping can suggest reduced blood supply. Individual clues are unreliable. Record distance and what brings relief.","links":["vascular","radicular","spinalexam"],"sources":["arteries","vascularref","lumnew"]},"clotpattern":{"id":"clotpattern","name":"New one-sided swelling","type":"Pattern","incoming":["calf","vascular","urgent"],"aliases":["DVT"],"summary":"One painful swollen leg can reflect a deep vein clot and needs urgent same-day assessment. If there is chest pain or breathlessness, call emergency services now. A diary cannot exclude a clot.","links":["vascular","urgent","emergency"],"sources":["clot"]},"footdrop":{"id":"footdrop","name":"Trouble lifting the foot","type":"Pattern","incoming":["foot","fibular","deepfib","l5","turnfoot"],"aliases":["foot drop"],"summary":"Foot slapping or catching can involve L5, sciatic or fibular pathways. Weakness turning the sole inward or moving the hip outward suggests a wider problem than isolated fibular compression. New weakness needs urgent care. Sudden loss is an emergency.","links":["l5","fibular","sciatic","neuroexam","emg","emergency"],"sources":["perip","al","stroke2"]},"ankleinjury":{"id":"ankleinjury","name":"Pain after an ankle twist","type":"Pattern","incoming":["ankle","tibfib","anklejoint","midjoint","nociceptive","ligament"],"aliases":["sprain","Ottawa ankle rules"],"summary":"Inward rolling can stretch the outer ligaments. Pain higher between the shin bones may involve the syndesmosis. Clinicians use bone tenderness and weight-bearing criteria to decide on X-rays. Inability to bear weight needs emergency assessment.","links":["anklejoint","tibfib","ligament","imaging","emergency"],"sources":["aa","sym"]},"heelpattern":{"id":"heelpattern","name":"First steps and heel loading","type":"Pattern","incoming":["heel","hindbones","subtalar","tibial","plantar","s1","tendon"],"aliases":["plantar fasciitis","Achilles"],"summary":"Sole-side pain on first steps after rest can involve the plantar fascia. Pain behind the heel with push-off can involve the Achilles tendon. Burning or tingling into the sole can prompt a nerve examination.","links":["hindbones","tendon","tibial","s1","movement"],"sources":["heel2","al"]},"forepain":{"id":"forepain","name":"Ball of foot and toe symptoms","type":"Pattern","incoming":["foot","toes","forebones","toejo","plantar"],"aliases":["Morton neuroma"],"summary":"Interdigital nerve irritation can cause burning between toes. Joint inflammation, mechanical loading and stress injuries also affect the forefoot. New hot swelling needs urgent assessment even with a history of gout.","links":["toejo","forebones","plantar","hotjoint","imaging"],"sources":["foot","sym"]},"oaform":{"id":"oaform","name":"Load-related joint pain","type":"Pattern","incoming":["thumbjoint","fingerjoints","toejo"],"aliases":["osteoarthritis","OA"],"summary":"Activity-linked pain and brief stiffness after rest may fit osteoarthritis in adults aged 45 or older. Typical cases often need no imaging. Prolonged stiffness, rapid change, heat or recent trauma deserve separate assessment.","links":["synovial","movement","inflammatory","imaging"],"sources":["oa","exp"]},"inflammatory":{"id":"inflammatory","name":"Persistent swelling and stiffness","type":"Pattern","incoming":["fingers","synovitis","oaform","axial","blood"],"aliases":["rheumatoid arthritis","RA"],"summary":"Record how long morning stiffness lasts and whether small joints or several joints stay swollen. Persistent unexplained synovitis warrants referral. NICE advises urgent referral for small hand or foot joints or multiple joints even with normal blood tests.","links":["synovitis","blood","movement","hotjoint"],"sources":["ra","exp"]},"axial":{"id":"axial","name":"Stiff back improving with movement","type":"Pattern","incoming":["lumbar"],"aliases":["axial spondyloarthritis"],"summary":"With back pain starting before age 45 and lasting over three months, report night waking, buttock pain, psoriasis, bowel inflammation or eye inflammation. A clinician can assess the whole pattern for spondyloarthritis.","links":["sij","spinalexam","inflammatory"],"sources":["stiff"]},"hotjoint":{"id":"hotjoint","name":"Suddenly hot or swollen joint","type":"Pattern","incoming":["toes","toejo","capsule","bursa","synovitis","kneeinjury","forepain","inflammatory","fluid","urgent"],"aliases":["gout","septic arthritis","crystals"],"summary":"Gout and joint infection can look alike. A hot swollen joint requires same-day assessment even without fever. Serious illness, collapse or inability to bear weight needs emergency care. Joint fluid can guide urgent treatment.","links":["fluid","urgent","emergency","synovitis"],"sources":["mono","sym","jointpain"]},"polyneuropathy":{"id":"polyneuropathy","name":"Burning or numbness on both sides","type":"Pattern","incoming":["toes","myelin","neuropathic","para","smallfibre","emg","blood"],"aliases":["peripheral neuropathy","stocking glove"],"summary":"A gradual stocking-like pattern in both feet, sometimes later involving hands, can suggest a widespread peripheral nerve process. Record medications and exposures. Rapid progression, asymmetry or motor loss changes urgency.","links":["para","blood","neuroexam","emg"],"sources":["pn"]},"reflex":{"id":"reflex","name":"What a tendon reflex tests","type":"Assessment","incoming":["rootpath"],"aliases":["reflex arc","muscle spindle","patellar reflex","knee jerk"],"summary":"A tendon tap briefly stretches muscle spindles. Sensory fibres carry the change to the spinal cord, where a motor neuron sends a signal back to contract the muscle. Clinicians compare both sides alongside movement and sensation. For the knee reflex, consider the femoral nerve and L3–L4.","links":["neuroexam","spinalexam","l3","l4","femoral","c5","c7","s1","cord","tendon"],"sources":["motor","perip","lumnew"]},"smallfibre":{"id":"smallfibre","name":"Small fibre testing","type":"Assessment","incoming":["nervebuild","myelin","neuropathic"],"aliases":["small fiber neuropathy","skin biopsy","autonomic testing"],"summary":"Small fibres carry pain and temperature messages and some regulate functions such as sweating. Standard nerve conduction studies can be normal in isolated small fibre neuropathy. Depending on the examination, a specialist may consider autonomic testing or skin biopsy to assess nerve fibre density.","links":["emg","neuroexam","blood","polyneuropathy","neuropathic","myelin","foot","toes"],"sources":["small","pn"]},"history":{"id":"history","name":"History and function","type":"Assessment","incoming":["nociplastic","alteredtouch","mapmethod","jawpattern","movement","urgent"],"summary":"Bring onset, duration, triggers, injury, recent illness, medications and the activities affected. Describe the sequence of sites, what relieves symptoms and changes in sleep or walking. A diary samples only what you record.","links":["mapmethod","movement","neuroexam"],"sources":["knee","exp","num"]},"movement":{"id":"movement","name":"Joint and tendon examination","type":"Assessment","incoming":["shoulderjoint","hipjoint","capsule","movementterms","turnfoot","nociceptive","synovitis","plane","referral","cuff","elbowload","hipknee","lateralhip","heelpattern","oaform","inflammatory","history","imaging"],"summary":"A clinician compares swelling, tenderness, stability and motion on both sides. Active movement uses your muscles. Passive movement is guided by the examiner. Restriction in both can point to the joint. Pain can limit either test.","links":["history","tendon","synovitis","imaging"],"sources":["exam","ashi"]},"neuroexam":{"id":"neuroexam","name":"Neurological examination","type":"Assessment","incoming":["special","eyecran","facialnerve","radial","lateralnerve","neuropathic","dermatome","para","cubital","carpal","footdrop","polyneuropathy","reflex","smallfibre","history","emg"],"summary":"The clinician compares strength, sensation, gait and reflexes. Testing muscles from the same root but different nerves helps localise a deficit. A normal finding alone cannot rule out serious compression.","links":["spinalexam","emg","dermatome","para"],"sources":["perip","cauda"]},"spinalexam":{"id":"spinalexam","name":"Root and spinal cord assessment","type":"Assessment","incoming":["neck","blade","lumbar","facet","cord","pelvicpattern","walking","axial","reflex","neuroexam","mri"],"summary":"Clinicians compare both sides and look for changes beyond one root. Familiar limb pain during a straight-leg raise or a neck-position test can add evidence. Forceful self-testing can mislead. New bladder or gait changes need urgent action.","links":["cord","radicular","mri","emergency"],"sources":["cervnew","lumnew","stroke2","safety"]},"emg":{"id":"emg","name":"Nerve conduction studies and EMG","type":"Assessment","incoming":["brachial","nervebuild","myelin","neuropathic","radicular","cubital","carpal","footdrop","polyneuropathy","smallfibre","neuroexam"],"aliases":["NCS","electromyography"],"summary":"Electrical conduction tests assess peripheral nerves. Needle electromyography samples muscle activity. Together they may separate an entrapped nerve from a root or widespread disorder. Modest sensitivity means a normal study can miss root disease.","links":["neuroexam","radicular","polyneuropathy"],"sources":["epi","pn"]},"fluid":{"id":"fluid","name":"Joint aspiration","type":"Assessment","incoming":["capsule","synovitis","hotjoint","blood"],"aliases":["arthrocentesis","synovial fluid"],"summary":"A clinician can draw fluid to assess cells, crystals, Gram stain and culture in an unexplained hot joint. Finding crystals does not rule out concurrent infection. Do not wait for routine blood tests to seek care.","links":["hotjoint","blood","urgent"],"sources":["exam","mono"]},"blood":{"id":"blood","name":"Targeted blood tests","type":"Assessment","incoming":["inflammatory","polyneuropathy","smallfibre","fluid"],"aliases":["CRP","ESR","RF"],"summary":"Depending on findings, clinicians may request inflammation markers, rheumatoid factor or anti-CCP. Normal or negative results cannot exclude early inflammatory arthritis. Widespread neuropathy suggests different questions such as glucose, B12, thyroid and protein studies.","links":["inflammatory","polyneuropathy","fluid"],"sources":["ra","exp","pn"]},"imaging":{"id":"imaging","name":"X-ray, CT and ultrasound","type":"Assessment","incoming":["bone","stressinjury","wristinjury","kneeinjury","ankleinjury","forepain","oaform","movement","mri"],"summary":"Radiographs show alignment and many fractures. CT can detail bony anatomy. Ultrasound can show fluid, tendons and superficial nerves. An early X-ray may miss a scaphoid fracture. Test choice depends on examination and what the result would change.","links":["movement","mri","wristinjury"],"sources":["exp","ap","au","imagingref"]},"mri":{"id":"mri","name":"Magnetic resonance imaging","type":"Assessment","incoming":["disc","stressinjury","spinalexam","imaging"],"aliases":["MRI"],"summary":"MRI depicts marrow, soft tissues, roots and the cord. Degenerative findings also occur without pain. Routine early lumbar imaging rarely helps uncomplicated cases. Suspected cord or cauda equina compression needs urgent assessment.","links":["disc","spinalexam","caudaeq","imaging"],"sources":["backim","cauda","scans","thnew"]},"vascular":{"id":"vascular","name":"Circulation assessment","type":"Assessment","incoming":["calf","walking","clotpattern","emergency"],"summary":"Colour, temperature, pulses and symptom timing help assess blood supply. A clinician may use an ankle-to-arm pressure comparison or duplex ultrasound. Sudden coldness or a painful swollen limb changes urgency.","links":["walking","clotpattern","emergency"],"sources":["limb","clot","arteries","vascularref"]},"emergency":{"id":"emergency","name":"Emergency signs","type":"Assessment","incoming":["head","face","chest","abdomen","saddle","caudaeq","mapmethod","stressinjury","chestpattern","clotpattern","footdrop","ankleinjury","hotjoint","spinalexam","vascular","urgent"],"summary":"Call local emergency services for stroke signs, chest pressure, sudden loss of function or a cold painful limb. Seek emergency help for severe injury, inability to bear weight, new saddle or bladder changes or new trouble walking. See the safety guide for details.","links":["urgent","cord","caudaeq","vascular"],"sources":["stroke","heart","sym","limb","safety","stroke2","spinal"]},"urgent":{"id":"urgent","name":"Urgent and routine assessment","type":"Assessment","incoming":["clotpattern","hotjoint","fluid","emergency"],"summary":"Seek same-day assessment for a hot swollen joint, joint pain with fever, one-sided leg swelling or new weakness. Arrange review for symptoms that recur, worsen, disturb sleep or limit activities. A low pain score cannot clear a warning sign.","links":["emergency","hotjoint","clotpattern","history"],"sources":["sym","clot","stroke2"]}},"reviewed":"2026-12-28","safety":[{"title":"Get emergency help now","items":[{"text":"Chest pressure or pain spreading to the jaw, arm or back, severe breathlessness, collapse or sudden severe abdominal pain.","sources":["heart","extra"]},{"text":"Sudden facial droop, speech change, one-sided numbness or weakness, sudden severe headache, new trouble walking or sudden loss of coordination.","sources":["stroke","head","stroke2"]},{"text":"Back or leg symptoms with new saddle numbness, changes in bladder, bowel or sexual function, or new symptoms down both legs. Do not wait for incontinence. Rapidly worsening weakness is an emergency.","sources":["safety","cauda"]},{"text":"Current or past cancer with new radiating spinal pain, numbness, weakness or walking difficulty. Contact emergency oncology or emergency care immediately.","sources":["spinal"]},{"text":"A suddenly cold, pale or numb painful limb, major injury, a joint out of position, severe pain after injury, or inability to walk or bear weight.","sources":["limb","sym"]},{"text":"A painful swollen limb with chest pain or breathlessness.","sources":["clot"]}]},{"title":"Seek urgent care today","items":[{"text":"A hot swollen joint even without fever, joint pain with fever or chills, a new painful swollen leg, new weakness or increasing hand clumsiness. If severely ill, seek emergency help.","sources":["sym","mono","clot","stroke2"]},{"text":"New headache with jaw pain on chewing or visual symptoms. Sudden vision loss is an emergency.","sources":["head","stroke"]},{"text":"With a cancer history, report new severe, progressive or sleep-disturbing spinal pain to the cancer team or urgent care within 24 hours.","sources":["spinal"]}]},{"title":"Arrange a clinical review","items":[{"text":"Pain keeps returning, worsens, affects sleep or daily life, or has not improved after two weeks. Persistent joint swelling deserves early review, particularly in several joints or small hand or foot joints.","sources":["sym","ra"]}]}],"body":{"outline":"M 0 -0.04 C 22.08 -1 38.4 12.44 37.44 40.28 Q 44.16 38.36 41.28 50.84 Q 40.32 59.48 34.56 60.44 Q 32.64 73.88 24 82.52 L 24 98.84 Q 25.92 108.44 61.44 117.08 C 89.28 121.88 96 134.36 99.84 153.56 Q 102.72 166.04 103.68 188.12 Q 110.4 212.12 114.24 240.92 C 127.68 263.96 129.6 278.36 134.4 299.48 L 148.8 347.48 Q 150.72 356.12 157.44 359.96 Q 168 363.8 171.84 370.52 L 184.32 383.96 Q 186.24 390.68 179.52 388.76 L 168.96 380.12 Q 167.04 378.2 169.92 385.88 L 182.4 412.76 Q 182.4 418.52 176.64 415.64 L 164.16 393.56 L 175.68 423.32 Q 174.72 429.08 169.92 426.2 L 157.44 397.4 L 166.08 425.24 Q 164.16 431 159.36 426.2 L 148.8 397.4 L 154.56 418.52 Q 152.64 423.32 147.84 419.48 L 137.28 387.8 Q 131.52 378.2 130.56 363.8 L 127.68 355.16 C 116.16 324.44 94.08 296.6 91.2 257.24 C 87.36 240.92 80.64 234.2 76.8 209.24 L 72 182.36 C 70.08 214.04 58.56 255.32 59.52 279.32 C 59.52 295.64 72.96 317.72 77.76 342.68 Q 86.4 396.44 77.76 441.56 Q 72 497.24 61.44 544.28 C 61.44 556.76 64.32 570.2 62.4 582.68 C 72.96 615.32 66.24 644.12 57.6 675.8 L 50.88 719.96 L 52.8 737.24 L 65.28 762.2 Q 67.2 772.76 61.44 774.68 Q 44.16 781.4 28.8 778.52 Q 23.04 778.52 23.04 770.84 L 26.88 743 Q 22.08 735.32 25.92 723.8 Q 26.88 688.28 18.24 649.88 Q 9.6 614.36 17.28 582.68 Q 11.52 564.44 13.44 548.12 C 11.52 518.36 0 470.36 3.84 431.96 Q 3.84 417.56 0 404.12 Q -3.84 417.56 -3.84 431.96 C 0 470.36 -11.52 518.36 -13.44 548.12 Q -11.52 564.44 -17.28 582.68 Q -9.6 614.36 -18.24 649.88 Q -26.88 688.28 -25.92 723.8 Q -22.08 735.32 -26.88 743 L -23.04 770.84 Q -23.04 778.52 -28.8 778.52 Q -44.16 781.4 -61.44 774.68 Q -67.2 772.76 -65.28 762.2 L -52.8 737.24 L -50.88 719.96 L -57.6 675.8 C -66.24 644.12 -72.96 615.32 -62.4 582.68 C -64.32 570.2 -61.44 556.76 -61.44 544.28 Q -72 497.24 -77.76 441.56 Q -86.4 396.44 -77.76 342.68 C -72.96 317.72 -59.52 295.64 -59.52 279.32 C -58.56 255.32 -70.08 214.04 -72 182.36 L -76.8 209.24 C -80.64 234.2 -87.36 240.92 -91.2 257.24 C -94.08 296.6 -116.16 324.44 -127.68 355.16 L -130.56 363.8 Q -131.52 378.2 -137.28 387.8 L -147.84 419.48 Q -152.64 423.32 -154.56 418.52 L -148.8 397.4 L -159.36 426.2 Q -164.16 431 -166.08 425.24 L -157.44 397.4 L -169.92 426.2 Q -174.72 429.08 -175.68 423.32 L -164.16 393.56 L -176.64 415.64 Q -182.4 418.52 -182.4 412.76 L -169.92 385.88 Q -167.04 378.2 -168.96 380.12 L -179.52 388.76 Q -186.24 390.68 -184.32 383.96 L -171.84 370.52 Q -168 363.8 -157.44 359.96 Q -150.72 356.12 -148.8 347.48 L -134.4 299.48 C -129.6 278.36 -127.68 263.96 -114.24 240.92 Q -110.4 212.12 -103.68 188.12 Q -102.72 166.04 -99.84 153.56 C -96 134.36 -89.28 121.88 -61.44 117.08 Q -25.92 108.44 -24 98.84 L -24 82.52 Q -32.64 73.88 -34.56 60.44 Q -40.32 59.48 -41.28 50.84 Q -44.16 38.36 -37.44 40.28 C -38.4 12.44 -22.08 -1 0 -0.04 Z","front":"M -24 81.56 Q -12.48 94.04 -3.84 94.04 M -21.12 100.76 L -8.64 117.08 M -3.84 131.48 Q -20.16 122.84 -54.72 125.72 M -72 182.36 Q -73.92 167.96 -65.28 154.52 M -92.16 251.48 Q -102.72 248.6 -111.36 241.88 M -19.2 559.64 Q -32.64 550.04 -53.76 559.64 M -23.04 579.8 Q -35.52 589.4 -48.96 578.84 M -23.04 742.04 Q -34.56 747.8 -48 743 M -70.08 347.48 Q -39.36 360.92 -18.24 384.92 M 24 81.56 Q 12.48 94.04 3.84 94.04 M 21.12 100.76 L 8.64 117.08 M 3.84 131.48 Q 20.16 122.84 54.72 125.72 M 72 182.36 Q 73.92 167.96 65.28 154.52 M 92.16 251.48 Q 102.72 248.6 111.36 241.88 M 19.2 559.64 Q 32.64 550.04 53.76 559.64 M 23.04 579.8 Q 35.52 589.4 48.96 578.84 M 23.04 742.04 Q 34.56 747.8 48 743 M 70.08 347.48 Q 39.36 360.92 18.24 384.92","back":"M 0 101.72 C -3.84 156.44 3.84 256.28 0 304.28 M 0 348.44 L 0 402.2 M -26.88 81.56 Q -18.24 88.28 0 88.28 M -13.44 130.52 Q -30.72 150.68 -24.96 192.92 Q -61.44 175.64 -64.32 142.04 M -4.8 286.04 Q -13.44 304.28 -48 310.04 M -69.12 393.56 Q -26.88 414.68 0 393.56 M -16.32 559.64 Q -31.68 567.32 -58.56 561.56 M -32.64 730.52 Q -41.28 736.28 -49.92 733.4 M -25.92 755.48 Q -37.44 748.76 -59.52 755.48 M -91.2 247.64 Q -101.76 262.04 -113.28 248.6 M 26.88 81.56 Q 18.24 88.28 0 88.28 M 13.44 130.52 Q 30.72 150.68 24.96 192.92 Q 61.44 175.64 64.32 142.04 M 4.8 286.04 Q 13.44 304.28 48 310.04 M 69.12 393.56 Q 26.88 414.68 0 393.56 M 16.32 559.64 Q 31.68 567.32 58.56 561.56 M 32.64 730.52 Q 41.28 736.28 49.92 733.4 M 25.92 755.48 Q 37.44 748.76 59.52 755.48 M 91.2 247.64 Q 101.76 262.04 113.28 248.6","profileOutline":"M -8 0 C -32 0 -43 14 -43 34 L -42 43 Q -44 50 -51 57 Q -52 60 -47 61 L -43 62 Q -45 66 -42 68 Q -44 70 -41 73 L -40 80 Q -39 85 -31 85 L -22 84 Q -18 102 -29 113 C -46 120 -59 132 -65 151 Q -76 180 -82 202 L -100 231 C -112 240 -119 256 -125 284 L -143 337 Q -145 345 -151 351 Q -164 362 -172 376 Q -173 383 -167 380 L -157 371 L -174 402 Q -175 410 -168 406 L -156 387 L -166 410 Q -166 417 -160 413 L -148 390 L -156 410 Q -155 417 -150 413 L -141 392 L -145 405 Q -144 411 -139 407 Q -128 389 -125 374 L -122 348 C -107 320 -89 299 -81 270 Q -76 256 -70 248 L -55 225 Q -55 244 -58 261 Q -65 282 -56 311 L -47 335 Q -49 369 -48 401 Q -51 454 -40 503 Q -33 529 -37 553 Q -42 570 -33 583 C -32 639 -14 691 -13 719 L -16 735 Q -27 750 -58 756 L -85 758 Q -98 760 -96 770 Q -96 777 -81 778 L -46 778 Q -17 773 2 777 L 18 777 Q 31 773 26 758 Q 19 743 19 721 L 24 686 C 39 640 48 616 30 578 Q 24 565 29 543 Q 43 485 49 424 Q 83 411 70 359 C 64 333 50 315 47 282 Q 48 253 57 219 Q 71 163 45 131 Q 36 117 26 109 Q 18 99 23 72 C 55 42 36 0 -8 0 Z","profileLines":"M -41 41 Q -34 39 -30 42 M -41 47 L -35 47 M -43 67 L -36 67 M -23 84 Q -11 80 -5 72 M 0 49 C 18 33 11 67 0 64 Q -4 64 -3 56 M 1 77 Q -1 88 17 111 M -29 113 Q -4 127 14 112 M -60 149 Q -38 107 -10 142 C -4 160 -19 180 -31 196 L -55 225 M -42 152 Q -29 163 -47 186 L -63 205 M -79 223 Q -78 236 -68 237 M -109 257 Q -90 251 -83 264 M -115 280 Q -110 268 -92 266 M -140 339 Q -132 344 -124 344 M -157 371 L -150 364 M 24 141 Q 49 170 37 199 M 27 206 Q 12 226 31 271 M -28 193 Q -11 198 7 193 M -29 305 Q 11 307 32 325 M -45 347 Q -15 356 -5 379 M 16 356 C 10 384 18 410 49 424 M -18 400 Q -15 470 -25 504 M 11 430 Q 32 466 16 511 M -34 548 Q -12 545 -12 566 Q -14 579 -29 585 M 13 556 Q 13 565 25 573 M 5 596 Q 31 613 15 653 M -14 602 L -3 676 M -2 717 C -9 726 7 737 10 722 M -46 761 Q -21 757 -11 746","profileShade":"M -41 150 Q -21 137 -19 154 Q -19 166 -41 191 Q -30 161 -41 150 M 31 136 Q 63 182 38 224 Q 48 181 31 136 M -40 241 Q -8 257 -21 295 L -45 297 Q -35 274 -40 241 M 27 355 Q 63 361 58 401 Q 32 392 27 355 M -27 423 Q 0 457 -22 519 Q -14 475 -27 423 M 18 592 Q 37 637 8 680 Q 24 629 18 592"}}</script>
+<script>/* Domain and interchange rules. No browser APIs or network requests. */
+const AtlasEngine = (() => {
+  const qualities = ['Aching','Sharp','Burning','Throbbing','Tingling','Numbness','Stiffness','Swelling','Weakness'];
+  const activities = ['At rest','Walking','Sitting','Standing','Exercise','Lifting','Waking up','During sleep','After injury','Other'];
+  const durations = ['Unknown','Under 1 min','1–5 min','5–30 min','30–60 min','1–4 hours','4–12 hours','12–24 hours','Over a day','Ongoing'];
+  const format = 'pain-atlas/2';
+  const sides = ['Left','Right','Centre'];
+  const central = new Set(['head','face','jaw','neck','chest','thorax','abdomen','lumbar','sacrumarea','pelvis','saddle']);
+  const sideOptions = (id,view) => central.has(id) && !(id==='abdomen' && view==='back') ? sides : sides.slice(0,2);
+  const views = ['front','back','left','right'];
+  const profile = view=>view==='left'||view==='right';
+  const landmark = (region,view)=>region[profile(view)?'profile':view];
+  const camera = view=>({front:'Front',back:'Back',left:'Left side',right:'Right side'})[view];
+  function markOK(m,side) {
+    if(!m || !views.includes(m.view) || !Number.isInteger(m.x) || !Number.isInteger(m.y) ||
+        Math.abs(m.x)>185 || m.y<0 || m.y>780) return false;
+    // A profile's horizontal axis is front-to-back, never patient laterality.
+    if(profile(m.view)) return true;
+    if(side==='Centre') return Math.abs(m.x)<=11;
+    return m.x!==0 && (m.x>0)===((m.view==='front')===(side==='Left'));
+  }
+  function mark({view,x,y}) {return {view,x,y}}
+  function single({region,side,...point}) {return {region,side,marks:[mark(point)]}}
+  function setMark(spot,point) {
+    if(!markOK(point,spot.side)) throw Error('Mark the patient’s '+spot.side.toLowerCase()+' on this view. To record a different site, select New spot.');
+    const m=mark(point),marks=spot.marks.slice();
+    const i=marks.findIndex(p=>p.view===m.view);
+    if(i===-1) marks.push(m); else marks[i]=m;
+    return {...spot,marks};
+  }
+  function removeMark(spot,view) {
+    const marks=spot.marks.filter(m=>m.view!==view);
+    if(!marks.length) throw Error('Each spot needs at least one mark.');
+    return {...spot,marks};
+  }
+  const limited = (value, n) => typeof value === 'string' && value.length <= n;
+  const has = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
+  function timeOK(v) {
+    if (typeof v !== 'string' || !/^(?:19|20)\d\d-\d\d-\d\dT\d\d:\d\d$/.test(v)) return false;
+    const d = new Date(v + ':00Z');
+    return Number.isFinite(+d) && d.toISOString().slice(0,16) === v;
+  }
+  function validate(record, nodes) {
+    if (!record || typeof record.id !== 'string' || !/^[a-zA-Z0-9-]{8,70}$/.test(record.id) ||
+        !timeOK(record.when) || !durations.includes(record.duration) ||
+        !Array.isArray(record.activities) || !record.activities.every(a=>activities.includes(a)) ||
+        record.activities.length > activities.length || !limited(record.notes,2000) ||
+        !limited(record.impact,300) || !limited(record.relief,300) ||
+        !Array.isArray(record.spots) || !record.spots.length || record.spots.length > 40)
+      throw Error('Invalid entry. Check the date, time and required fields.');
+    const {id,when,duration,notes,impact,relief} = record;
+    const spots = record.spots.map(p=>{
+      if (!p || typeof p.region !== 'string' || !has(nodes,p.region) || nodes[p.region].type !== 'Region' ||
+          !sideOptions(p.region).includes(p.side) ||
+          !Array.isArray(p.marks) || !p.marks.length || p.marks.length>views.length ||
+          !p.marks.every(m=>markOK(m,p.side)) || new Set(p.marks.map(m=>m.view)).size!==p.marks.length ||
+          !Number.isInteger(p.score) || p.score < 0 || p.score > 10 || !limited(p.detail,130) ||
+          !Array.isArray(p.qualities) || p.qualities.length>qualities.length || !p.qualities.every(v=>qualities.includes(v)))
+        throw Error('Invalid location or pain rating. Use whole numbers from 0 to 10.');
+      const {region,side,marks,score,detail} = p;
+      return {region,side,marks:marks.map(mark),score,detail,qualities:[...new Set(p.qualities)]};
+    });
+    return {id,when,duration,activities:[...new Set(record.activities)],impact,relief,notes,spots};
+  }
+  function decode(raw,nodes) {
+    const data = JSON.parse(raw);
+    if (!data || ![format,'pain-atlas/1'].includes(data.format) || !Array.isArray(data.entries) || data.entries.length > 20000)
+      throw Error('Choose a Pain Atlas version 1 or 2 backup with up to 20,000 entries.');
+    const rows = data.entries.map(r=>{
+      if(data.format===format) return validate(r,nodes);
+      // The first edition stored a single view directly on each spot.
+      if(!Array.isArray(r?.spots)) throw Error('Invalid entry.');
+      const spots=r.spots.map(p=>{
+        if(!p||!['front','back'].includes(p.view)||p.marks!==undefined||!nodes[p.region]?.[p.view])
+          throw Error('Invalid original mark.');
+        return {...p,marks:[mark(p)]};
+      });
+      return validate({...r,spots},nodes);
+    });
+    if (new Set(rows.map(r=>r.id)).size !== rows.length) throw Error('Duplicate entry IDs in file.');
+    return rows;
+  }
+  const encode = entries => JSON.stringify({format,entries});
+  function merge(old, incoming) {
+    const map = new Map(old.map(r=>[r.id,r]));
+    let conflicts = 0, same = 0;
+    const add = incoming.filter(r=>{
+      if (!map.has(r.id)) return true;
+      if (JSON.stringify(r) === JSON.stringify(map.get(r.id))) same++;
+      else conflicts++;
+      return false;
+    });
+    return {add,conflicts,same};
+  }
+  function place(region,view,side) {
+    const [x,y] = landmark(region,view);
+    if(profile(view)) return {x:view==='left'?x:-x,y,side,view,region:region.id};
+    return {x:side==='Centre'?0:(side==='Right' ? 1 : -1)*(view==='back'?1:-1)*x,
+      y,side,view,region:region.id};
+  }
+  function locate(nodes,view,x,y) {
+    if(profile(view)){
+      const candidates=Object.values(nodes).filter(n=>n.type==='Region' && n.profile);
+      const anterior=view==='left'?x:-x;
+      const distance=({profile:[cx,cy]})=>{
+        if(y>216 && y<418 && (anterior<-65)!==(cx<-65)) return Infinity;
+        return (anterior-cx)**2+(y-cy)**2;
+      };
+      const region=candidates.reduce((a,b)=>distance(a)<distance(b)?a:b);
+      return {view,x:Math.round(x),y:Math.round(y),side:view==='left'?'Left':'Right',region:region.id};
+    }
+    const ax = Math.abs(x);
+    const candidates = Object.values(nodes).filter(n=>n.type==='Region' && n[view]);
+    // Keep an arm separate from the adjacent trunk at the same height.
+    const distance = n=>{
+      const [cx,cy] = n[view];
+      if (y>168 && y<425 && (ax>82)!==(cx>82)) return Infinity;
+      if (y>=423 && y<551 && n.id!=='thigh' && ax<82) return Infinity;
+      if (y>=750 && view==='front' && !['foot','toes'].includes(n.id)) return Infinity;
+      return (ax-cx)**2 + (y-cy)**2;
+    };
+    const region = candidates.reduce((a,b)=>distance(a)<distance(b)?a:b);
+    const midline = Math.min(11,region[view][0]);
+    const side = ax<midline && sideOptions(region.id,view).includes('Centre') ? 'Centre' : ((x>0)===(view==='back')?'Right':'Left');
+    const roundedX = Math.round(x) || (side==='Centre'?0:x>0?1:-1);
+    return {x:roundedX,y:Math.round(y),side,view,region:region.id};
+  }
+  function select(rows,{from='',to='',region='',side=''}={}) {
+    return rows.filter(r=>(!from || r.when.slice(0,10)>=from) && (!to || r.when.slice(0,10)<=to))
+      .map(r=>({...r,spots:r.spots.filter(s=>(!region||s.region===region)&&(!side||s.side===side))}))
+      .filter(r=>r.spots.length).sort((a,b)=>b.when.localeCompare(a.when));
+  }
+  const peak = row => Math.max(...row.spots.map(p=>p.score));
+  function counts(rows,items) {
+    const tally = new Map();
+    for (const row of rows) for (const item of new Set(items(row))) tally.set(item,(tally.get(item)||0)+1);
+    return [...tally].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+  }
+  // Restrict connections to explicitly curated links shared by two different regions.
+  function common(nodes,ids) {
+    const keys = [...new Set(ids)];
+    if (keys.length<2) return [];
+    return nodes[keys[0]].links.filter(k=>keys.slice(1).every(id=>nodes[id].links.includes(k)));
+  }
+  return {qualities,activities,durations,sides,sideOptions,views,profile,camera,landmark,markOK,single,setMark,removeMark,timeOK,validate,encode,decode,merge,place,locate,select,peak,counts,common};
+})();
+if (typeof module !== 'undefined') module.exports = AtlasEngine;
+</script>
+<script>'use strict';
+const $ = id=>document.getElementById(id);
+const E = AtlasEngine;
+const data = JSON.parse($('data').textContent);
+const {nodes,body,sources} = data;
+const regions = Object.values(nodes).filter(n=>n.type==='Region');
+const paths = {
+  crosshair:'M9 3A9 9 0 1 0 15 3A9 9 0 0 0 9 3M12 1V6M12 18V23M1 12H6M18 12H23M12 10V14M10 12H14',
+  history:'M3 5v5h5M3 10a9 9 0 1 1 2 8M12 7v5l3 2',
+  book:'M12 6Q8 3 2 5V20Q8 18 12 21Q16 18 22 20V5Q16 3 12 6V21',
+  file:'M14 2H5V22H19V7L14 2V7H19M8 11H16M8 15H16M8 18H13',
+  data:'M4 5a8 3 0 1 0 16 0a8 3 0 1 0-16 0v7a8 3 0 1 0 16 0V5M4 12V19a8 3 0 1 0 16 0V12',
+  help:'M12 2A10 10 0 1 1 12 22A10 10 0 1 1 12 2M12 7V13M12 17v.1',
+  clock:'M12 2A10 10 0 1 1 12 22A10 10 0 1 1 12 2M12 6V12L16 14',
+  plus:'M5 12H19M12 5V19',check:'M4 12L9 17L20 6',
+  close:'M5 5L19 19M19 5L5 19',note:'M5 3H19V16L14 21H5ZM14 21V16H19M8.5 8H15M8.5 12H13',
+  chevron:'M6 9L12 15L18 9',lock:'M5 10H19V21H5ZM8 10V7A4 4 0 0 1 16 7V10M12 14V17',
+  search:'M10 3A7 7 0 1 1 10 17A7 7 0 1 1 10 3M15 15L21 21',
+  edit:'M3 21L4 15L16 3L21 8L9 20ZM13 6L18 11',
+  back:'M20 12H4M10 6L4 12L10 18',print:'M6 9V3H18V9M6 17H2V9H22V17H18M6 14H18V21H6ZM18 11H19',
+  download:'M4 16V21H20V16M12 3V16M7 11L12 16L17 11'
+};
+const icon = name=>'<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[name]+'"/></svg>';
+document.querySelectorAll('[data-icon]').forEach(i=>i.outerHTML=icon(i.dataset.icon));
+const esc = value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cap = s=>s[0].toUpperCase()+s.slice(1);
+const options = rows=>rows.map(v=>'<option>'+esc(v)+'</option>').join('');
+const regionOptions = view=>regions.filter(n=>!view||E.landmark(n,view)).map(n=>'<option value="'+n.id+'">'+esc(n.name)+'</option>').join('');
+const citations = list=>list.map(key=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(sources[key].url)+'">'+esc(sources[key].title)+'</a>').join(' · ');
+const refs = list=>[...new Set(list)].map(key=>'<button type="button" data-node="'+key+'">'+esc(nodes[key].name)+'</button>').join('');
+const localNow = ()=>{const t=new Date();return new Date(+t-t.getTimezoneOffset()*60000).toISOString().slice(0,16)};
+const pretty = s=>new Intl.DateTimeFormat('en-GB',{year:'numeric',month:'short',day:'numeric',timeZone:'UTC'}).format(new Date(s.slice(0,10)+'T00:00Z'))+' · '+s.slice(11);
+const uniqueId = ()=>[...crypto.getRandomValues(new Uint32Array(4))].map(x=>x.toString(16).padStart(8,'0')).join('');
+const label = p=>p.side+' · '+nodes[p.region].name;
+const locationText = p=>label(p)+' ('+p.marks.map(m=>E.camera(m.view).toLowerCase()).join(', ')+')';
+let timer;
+function notify(msg) {
+  clearTimeout(timer);
+  $('toast').textContent=msg;
+  $('toast').hidden=false;
+  timer=setTimeout(()=>$('toast').hidden=true,4200);
+}
+function modal(title,html,wide=false) {
+  const d=$('dialog');
+  d.classList.toggle('wide',wide);
+  $('dialogBody').innerHTML='<div class="row dhead"><h2 id="dialogTitle">'+esc(title)+'</h2><button class="square" id="close" aria-label="Close">'+icon('close')+'</button></div><div class="dialogcontent">'+html+'</div>';
+  $('close').onclick=()=>d.close();
+  if (!d.open) d.showModal();
+  d.scrollTop=0;
+}
+const dismiss=()=>$('dialog').close();
+$('dialog').addEventListener('close',()=>{$('print').replaceChildren();$('dialogBody').replaceChildren()});
+const key='pain-atlas-v1';
+let records=[],lastRaw=null,storage='local',dirty=false,editing=null;
+function warn(msg) {
+  $('storageWarning').hidden=false;
+  $('storageWarning').textContent=msg;
+}
+function boot() {
+  try {
+    lastRaw=localStorage.getItem(key);
+    if (lastRaw) records=E.decode(lastRaw,nodes);
+    localStorage.setItem(key+'-probe','1');
+    localStorage.removeItem(key+'-probe');
+  } catch {
+    storage='memory';
+    warn('Browser storage is unavailable or unreadable. Existing data will not be overwritten. New entries last only until you close this page. Export a backup from My data before leaving.');
+    $('localHint').textContent='Temporary only · export a backup before leaving';
+  }
+  $('count').hidden=!records.length;
+  $('count').textContent=records.length;
+}
+let memoryDirty=false;
+function persist(rows) {
+  const raw=E.encode(rows);
+  if (rows.length>20000) throw Error('This journal is full. Back it up before changing entries.');
+  if (storage==='local') {
+    if (localStorage.getItem(key)!==lastRaw)
+      throw Error('Another tab changed this journal. Reload to see its changes before saving.');
+    try {localStorage.setItem(key,raw)}
+    catch {throw Error('Storage is full or unavailable. Nothing was saved. Export a backup before freeing space.')}
+    lastRaw=raw;
+  } else memoryDirty=true;
+  records=rows;
+  $('count').textContent=records.length;
+  $('count').hidden=!records.length;
+}
+window.addEventListener('beforeunload',event=>{
+  if (dirty || memoryDirty) {event.preventDefault();event.returnValue=''}
+});
+function download(filename,text,mime) {
+  const url=URL.createObjectURL(new Blob([text],{type:mime}));
+  const a=document.createElement('a');
+  a.href=url;
+  a.download=filename;
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+const pageInfo={
+  entry:['New pain entry','Mark where you feel it, then record what happened.'],
+  history:['Pain history','Look for patterns across the entries you recorded.'],
+  atlas:['Anatomy','Explore body regions, related structures and clinical assessments.']
+};
+let page='entry';
+function changePage(to) {
+  page=to;
+  for (const id of Object.keys(pageInfo)) $(id).hidden=id!==page;
+  for (const btn of document.querySelectorAll('[data-page]')) {
+    if (btn.dataset.page===page) btn.setAttribute('aria-current','page');
+    else btn.removeAttribute('aria-current');
+  }
+  $('title').textContent=page==='entry' && editing?'Edit pain entry':pageInfo[to][0];
+  $('subtitle').textContent=pageInfo[page][1];
+  if (page==='history') showHistory();
+  if (page==='atlas') {renderAtlas();compareRegions()}
+  $('title').focus({preventScroll:true});
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>changePage(b.dataset.page));
+$('help').onclick=()=>modal('When to get help','<p class="warning">Do not delay care to complete a log. This is a general safety guide for adults and cannot rule out an emergency.</p>'+data.safety.map(g=>'<h3>'+esc(g.title)+'</h3><ul>'+g.items.map(it=>'<li>'+esc(it.text)+' <div class="sources">'+citations(it.sources)+'</div></li>').join('')+'</ul>').join(''));
+$('about').onclick=()=>modal('About Pain Atlas','<p>This journal records observations for a medical visit. A skin location alone cannot identify a nerve or joint. Region names are approximate. Use Same spot to add a front, back or profile mark to one site. Side views show viewing direction. Multiple angles do not measure depth. Check each label and report any new loss of function.</p><p>The atlas is a targeted review of adult anatomy and clinical guidance, reviewed '+data.reviewed+'. It does not cover every structure or possible cause. This tool is not a validated diagnostic instrument.</p><h3>Measures and privacy</h3><p>Rate the pain felt at the time entered, from no pain to worst possible. Only saved entries appear in trends. Missing dates have no score. Records stay in this browser unless you export or print them. External references open only when selected.</p><h3>Sources</h3><ul class="sources">'+Object.keys(sources).sort((a,b)=>sources[a].title.localeCompare(sources[b].title)).map(k=>'<li>'+citations([k])+'</li>').join('')+'</ul>');
+const palette=['#117f72','#188471','#348968','#61883e','#977a19','#a96813','#b4591d','#b34c2c','#bb4132','#ae3540','#962841'];
+let svgId=0;
+// Coordinates are in the original illustration's units with (0,0) at the crown.
+function figure(view,points,active=-1,small=false) {
+  const id='atlas'+(++svgId);
+  const front=view==='front',profile=E.profile(view);
+  const title=E.camera(view);
+  const outline=profile?body.profileOutline:body.outline;
+  const transform=view==='right'?'scale(-1 1)':'scale(1 1)';
+  const base=front?'#bddfd8':'#b0d7d2';
+  const dir=profile?(view==='left'?['Front','Back']:['Back','Front']):front?['R','L']:['L','R'];
+  const r=small?36:17;
+  const placed=[];
+  const markers=points.map((spot,i)=>{
+    const mark=spot.marks.find(m=>m.view===view);
+    if (!mark) return '';
+    let {x,y}=mark;
+    const color=palette[spot.score]||'#05786d';
+    const near=()=>placed.some(p=>Math.hypot(x-p.x,y-p.y)<2*r+4);
+    // Keep a leader to the exact tap when two numbers would otherwise obscure each other.
+    for(let n=1;n<=64 && near();n++){
+      const step=Math.ceil(n/8)*(2*r+5);
+      const angle=(n-1)*Math.PI/4;
+      x=Math.round(mark.x+step*Math.cos(angle));
+      y=Math.round(mark.y+step*Math.sin(angle));
+      if(Math.abs(x)>212-r||y<r-22||y>802-r){x=mark.x;y=mark.y}
+    }
+    placed.push({x,y});
+    const lead=x===mark.x&&y===mark.y?'':'<g pointer-events="none" fill="'+color+'" stroke="'+color+'"><path stroke-width="3" d="M'+mark.x+' '+mark.y+'L'+x+' '+y+'"/><circle cx="'+mark.x+'" cy="'+mark.y+'" r="5"/></g>';
+    const through=!small && (linking || (profile && spot.side.toLowerCase()!==view));
+    return lead+'<g '+(small?'':'data-pin="'+i+'" ')+'class="pin'+(through?' through':'')+'" transform="translate('+x+' '+y+')">'+
+      '<circle r="'+(r+(i===active?11:6))+'" fill="'+color+'" opacity=".22"/><circle r="'+r+'" fill="'+color+'" stroke="#fff" stroke-width="'+(small?5:3)+'"/>'+
+      '<text font-size="'+(r*1.14)+'" font-weight="650" fill="white" text-anchor="middle" y="'+(r*.4)+'">'+(i+1)+'</text></g>';
+  }).join('');
+  const shading=front?
+    'M 2 142 Q 50 129 68 148 Q 53 131 26 132 Z M 5 188 Q 33 202 63 182 Q 43 219 5 188 M 24 281 Q 40 315 70 336 Q 54 277 72 220 Q 49 259 24 281 M 38 411 Q 10 478 29 540 Q 12 443 46 401 M 26 591 Q 42 633 31 678 Q 17 624 26 591':
+    'M 3 114 Q 70 118 68 169 Q 38 219 28 185 Q 41 163 3 114 M 3 212 Q 7 284 11 293 Q 34 245 59 221 Q 24 248 3 212 M 8 396 Q 33 421 68 394 Q 63 428 8 396 M 17 585 Q 40 604 35 676 Q 9 616 17 585';
+  const accent=front?
+    'M 12 135 Q 35 123 67 124 M 75 153 Q 78 191 94 204 M 18 105 L 9 124 M 26 393 Q 17 462 26 488 M 31 598 Q 43 617 37 662 M 58 128 Q 74 119 85 151 M 5 199 Q 28 210 58 195 M 111 275 Q 125 312 143 338 M 55 407 Q 54 460 38 534':
+    'M 25 142 Q 53 128 72 137 M 26 85 Q 6 121 8 188 M 8 228 Q 20 279 17 317 M 12 333 Q 36 306 62 337 M 16 423 Q 42 473 29 525 M 22 588 Q 45 615 35 667 M 105 273 Q 111 291 139 335';
+  const mid=front?'M -21 71 Q 0 83 21 71 M -1 153 Q 1 173 0 196 M-3 282 Q0 286 3 282':'M -23 77 Q 0 82 23 77 M0 282 L0 303';
+  const drawing=profile?
+    '<path d="'+body.profileShade+'" fill="#447f75" opacity=".10"/><path d="'+body.profileLines+'" fill="none" stroke="#75a398" stroke-linecap="round" stroke-width="2"/>' :
+    [1,-1].map(s=>'<g transform="scale('+s+',1)"><path fill="#447f75" opacity=".085" d="'+shading+'"/><path stroke="#74a297" opacity=".46" stroke-width="1.7" fill="none" stroke-linecap="round" d="'+accent+'"/></g>').join('')+
+    '<path d="'+body[view]+' '+mid+'" fill="none" stroke="#75a398" stroke-linecap="round" stroke-width="2" opacity=".85"/>';
+  const anchor=!small && linking && points[active]?.marks[0];
+  const guide=anchor?'<path class="guide" pointer-events="none" d="M-199 '+anchor.y+'h398" stroke="#197769" stroke-width="2" stroke-dasharray="7 7"/>':'';
+  return '<div class="figure'+(profile?' profile':'')+'">'+(small?'':'<span class="direction left">'+dir[0]+'</span><span class="direction right">'+dir[1]+'</span>')+
+    '<figcaption>'+title+'</figcaption><svg class="body" viewBox="-216 -25 432 830" data-view="'+view+'" aria-label="'+title+' of the body" role="img">'+
+    '<defs><linearGradient id="'+id+'"><stop stop-color="#b5d8d0"/><stop offset=".27" stop-color="'+base+'"/><stop offset=".52" stop-color="#e0f0eb"/><stop offset=".78" stop-color="'+base+'"/><stop offset="1" stop-color="#b4d5cf"/></linearGradient></defs>'+
+    '<g pointer-events="none" transform="'+transform+'"><path fill="url(#'+id+')" stroke="#62998f" stroke-linejoin="round" stroke-width="2.3" d="'+outline+'"/>'+drawing+'</g>'+
+    (small?'':'<path class="hit" transform="'+transform+'" fill="transparent" stroke="transparent" stroke-width="10" d="'+outline+'"/>')+guide+markers+'</svg></div>';
+}
+let spots=[],pending={score:null,qualities:[],detail:''},active=-1,mode='both',activities=[];
+const selected=()=>spots[active]||pending;
+let linking=false;
+const viewsShown=()=>mode==='all'?E.views:mode==='both'?['front','back']:[mode];
+function mapMode(value) {
+  mode=value;
+  $('map').classList.toggle('single',E.views.includes(mode));
+  $('map').classList.toggle('allangles',mode==='all');
+  for(const btn of $('mapMode').children) btn.setAttribute('aria-pressed',String(btn.dataset.view===value));
+  renderMap();
+}
+function renderAngles(){
+  const p=spots[active];
+  $('anglebar').hidden=!p;
+  if(!p)linking=false;
+  $('byNameText').textContent=linking?'Add view by name':'Add by name';
+  $('hint').textContent=linking?'Tap to set the mark for #'+(active+1):spots.length?spots.length+(spots.length===1?' spot':' spots')+' · Tap to add another':'Tap the body to add a spot';
+  if(!p)return;
+  $('currentLocation').textContent='#'+(active+1)+' · '+label(p);
+  $('samePoint').setAttribute('aria-pressed',String(linking));
+  $('newPoint').setAttribute('aria-pressed',String(!linking));
+  $('anglebar').classList.toggle('linking',linking);
+  $('angleHint').textContent=linking?'Tap any view to add or move this mark. The line shows the height of the first mark.':'Choose Same spot to mark #'+(active+1)+' from another angle.';
+  $('markedViews').innerHTML=E.views.map(v=>{
+    const checked=p.marks.some(m=>m.view===v);
+    if(!linking && !checked) return '';
+    return '<span class="'+(checked?'mapped':'')+'"><button type="button" data-focus-view="'+v+'" aria-label="'+(checked?'View ':'Mark ')+E.camera(v)+' for spot '+(active+1)+'">'+icon(checked?'check':'plus')+E.camera(v)+'</button>'+
+      (checked&&p.marks.length>1?'<button type="button" data-drop-view="'+v+'" aria-label="Remove '+E.camera(v)+' mark from spot '+(active+1)+'">'+icon('close')+'</button>':'')+'</span>';
+  }).join('');
+}
+$('newPoint').onclick=()=>{linking=false;renderMap()};
+$('samePoint').onclick=()=>{
+  linking=true;
+  const p=spots[active];
+  const next=E.views.find(v=>!p.marks.some(m=>m.view===v));
+  if(next && viewsShown().every(v=>p.marks.some(m=>m.view===v))) mapMode(next);
+  else renderMap();
+};
+$('markedViews').onclick=e=>{
+  const btn=e.target.closest('button');
+  if(!btn)return;
+  if(btn.dataset.dropView){
+    spots[active]=E.removeMark(spots[active],btn.dataset.dropView);
+    changed();refresh();
+  } else {
+    linking=true;mapMode(btn.dataset.focusView);
+  }
+};
+function renderMap() {
+  renderAngles();
+  $('map').innerHTML=viewsShown().map(v=>figure(v,spots,active)).join('');
+  $('spots').innerHTML=spots.map((p,i)=>'<div class="pinrow '+(i===active?'chosen':'')+'">'+
+    '<button type="button" class="selection" data-pin="'+i+'" aria-pressed="'+(i===active)+'"><span class="badge">'+(i+1)+'</span><span>'+esc(locationText(p))+(p.detail?'<br><small>'+esc(p.detail)+'</small>':'')+'</span><span class="num">'+(p.score===null?'Rate':p.score+'/10')+'</span></button>'+
+    '<button type="button" class="square" title="Change location or add detail" aria-label="Change spot '+(i+1)+'" data-spot-edit="'+i+'">'+icon('edit')+'</button>'+
+    '<button type="button" class="square danger" aria-label="Remove spot '+(i+1)+'" data-remove="'+i+'">'+icon('close')+'</button></div>').join('');
+  $('connections').innerHTML=related(spots);
+  const cautions=[];
+  if (spots.some(p=>p.region==='saddle')) cautions.push('New saddle numbness or bladder changes with back or leg symptoms need emergency care.');
+  if (spots.some(p=>p.region==='chest')) cautions.push('Call emergency services for chest pressure, spreading chest pain or breathlessness.');
+  if (spots.some(p=>p.qualities.includes('Weakness'))) cautions.push('Sudden or rapidly worsening weakness needs emergency help. Seek urgent assessment for new weakness.');
+  if (spots.some(p=>p.qualities.includes('Swelling'))) cautions.push('A hot swollen joint or one painful swollen leg needs urgent care today.');
+  $('caution').hidden=!cautions.length;
+  $('caution').innerHTML=cautions.join(' ')+' <button type="button" id="readSafety">See warning signs</button>';
+  $('readSafety').onclick=()=>$('help').click();
+}
+function related(points) {
+  if(!points.length) return '';
+  const ids=[...new Set(points.map(p=>p.region))];
+  const shared=E.common(nodes,ids);
+  return '<section class="card related"><h3>Explore your locations</h3><div class="chips">'+refs(ids)+'</div>'+
+    (ids.length>1?'<p class="small subtle">'+(shared.length?'Shared references across these areas. A connection does not establish a common cause.':'There is no direct reference common to all these areas. A connection is still possible.')+'</p><div class="chips">'+refs(shared)+'</div>':'')+'</section>';
+}
+function choose(i) {
+  active=i;
+  if (spots[i] && !spots[i].marks.some(m=>viewsShown().includes(m.view))) mapMode(spots[i].marks[0].view);
+  refresh();
+}
+function addPoint(spot) {
+  if(spots.length>=40) return notify('This entry already has 40 spots.');
+  linking=false;
+  spots.push({...E.single(spot),score:pending.score,qualities:pending.qualities,detail:spot.detail||''});
+  pending={score:null,qualities:[],detail:''};
+  changed();
+  choose(spots.length-1);
+}
+$('mapMode').onclick=ev=>{
+  const btn=ev.target.closest('button');
+  if (btn) mapMode(btn.dataset.view);
+};
+$('map').onclick=ev=>{
+  if(ev.target.closest('[data-pin]')||!ev.target.classList.contains('hit')) return;
+  const svg=ev.target.closest('svg');
+  const p=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(svg.getScreenCTM().inverse());
+  const view=svg.dataset.view, x=Math.max(-185,Math.min(p.x,185)),y=Math.min(780,Math.max(0,p.y));
+  if(linking) {
+    try {
+      spots[active]=E.setMark(spots[active],{view,x:Math.round(x),y:Math.round(y)});
+      changed();refresh();
+    } catch (error) { notify(error.message) }
+  } else addPoint(E.locate(nodes,view,x,y));
+};
+function spotDialog(index) {
+  const current=spots[index];
+  const view=current?.marks[0].view||viewsShown()[0];
+  const addingView=linking && !current;
+  if(addingView){
+    const p=spots[active];
+    modal('Add another angle for #'+(active+1),
+      '<p>'+esc(label(p))+' · Place an approximate mark from the first point. Tap the map to adjust it.</p>'+
+      '<label>View<select id="namedView">'+E.views.map(v=>'<option value="'+v+'">'+E.camera(v)+'</option>').join('')+'</select></label>'+
+      '<div class="actions"><button id="place" class="primary">Set mark</button></div>');
+    $('namedView').value=viewsShown().find(v=>!p.marks.some(m=>m.view===v))||E.views.find(v=>!p.marks.some(m=>m.view===v))||view;
+    $('place').onclick=()=>{
+      const v=$('namedView').value;
+      const n=nodes[p.region];
+      const alternate=E.landmark(n,v)?v:(v==='front'?'back':'front');
+      const loc=E.place(n,alternate,p.side);
+      const old=p.marks.find(m=>m.view===v);
+      const x=v===alternate?loc.x:-loc.x;
+      spots[active]=E.setMark(p,old||{view:v,x,y:p.marks[0].y});
+      changed();mapMode(v);refresh();dismiss();
+    };
+    return;
+  }
+  modal(current?'Change marked spot':'Add a spot by name',
+    '<p class="subtle">Use your own left and right. A named spot is placed at an approximate landmark.</p>'+
+    '<div class="fields"><label>View<select id="pickView" '+(current?'disabled':'')+'>'+E.views.map(v=>'<option value="'+v+'">'+E.camera(v)+'</option>').join('')+'</select></label>'+
+    '<label>Body region<select id="pickArea">'+regionOptions(current?null:view)+'</select></label>'+
+    '<label>Side<select id="pickSide">'+options(E.sides)+'</select></label>'+
+    '<label>Precise location, optional<input id="detail" maxlength="130" placeholder="For example, tip of little finger"></label>'+
+    (current?'<label><input id="keepPin" type="checkbox" checked style="width:auto;min-height:auto;accent-color:var(--green)"> Keep exact marks when changing only the label</label>':'')+
+    '<button class="primary" id="place">'+(current?'Apply changes':'Add spot')+'</button></div>');
+  $('pickView').value=view;
+  if(current) {
+    $('pickArea').value=current.region;
+    $('pickSide').value=current.side;
+    $('detail').value=current.detail;
+  }
+  function updateSides(){
+    const side=$('pickSide').value;
+    const allowed=E.sideOptions($('pickArea').value,current?null:$('pickView').value);
+    $('pickSide').innerHTML=options(allowed);
+    $('pickSide').value=allowed.includes(side)?side:allowed[0];
+  }
+  updateSides();
+  if(!current && E.profile(view)) $('pickSide').value=cap(view);
+  $('pickArea').onchange=updateSides;
+  $('pickView').onchange=()=>{
+    const old=$('pickArea').value,v=$('pickView').value;
+    $('pickArea').innerHTML=regionOptions(v);
+    if(E.landmark(nodes[old],v)) $('pickArea').value=old;
+    updateSides();
+    if(E.profile(v)) $('pickSide').value=cap(v);
+  };
+  $('place').onclick=()=>{
+    const region=nodes[$('pickArea').value],v=$('pickView').value,side=$('pickSide').value;
+    const detail=$('detail').value.trim();
+    if (current) {
+      // Preserve precise marks. Correcting laterality mirrors frontal axes and profiles.
+      const marks=current.marks.map(m=>{
+        const fallback=E.landmark(region,m.view)?m.view:(m.view==='front'?'back':'front');
+        const loc=E.place(region,fallback,side);
+        const defaultX=fallback===m.view?loc.x:-loc.x;
+        const mirror=current.side!==side && side!=='Centre' && current.side!=='Centre';
+        const view=mirror && E.profile(m.view)?(m.view==='left'?'right':'left'):m.view;
+        if(!$('keepPin').checked) return {view,x:E.profile(view)&&mirror?-defaultX:defaultX,y:loc.y};
+        return {view,x:mirror?-m.x:current.side!==side&&!E.profile(view)?defaultX:m.x,y:m.y};
+      });
+      Object.assign(current,{region:region.id,side,marks,detail});
+      changed();choose(index);
+    } else addPoint({...E.place(region,v,side),detail});
+    dismiss();
+  };
+}
+$('byName').onclick=()=>spotDialog(-1);
+$('form').addEventListener('click',ev=>{
+  const target=ev.target.closest('[data-pin],[data-remove],[data-spot-edit]');
+  if (!target) return;
+  if(target.hasAttribute('data-pin')) choose(+target.dataset.pin);
+  else if(target.hasAttribute('data-remove')){
+    const i=+target.dataset.remove;
+    linking=false;spots.splice(i,1);changed();choose(Math.min(i,spots.length-1));
+  } else spotDialog(+target.dataset.spotEdit);
+});
+function changed(){
+  dirty=true;
+  $('error').hidden=true;
+}
+function toggleItem(items,val) {
+  const idx=items.indexOf(val);
+  if(idx<0) items.push(val);
+  else items.splice(idx,1);
+}
+function refresh(){
+  renderMap();
+  $('activeSpot').textContent=spots.length?'#'+(active+1)+' · '+label(selected()):'Per spot';
+  Array.from($('scores').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(selected().score===i)));
+  Array.from($('qualities').children).forEach(b=>b.setAttribute('aria-pressed',String(selected().qualities.includes(b.textContent))));
+  Array.from($('activities').children).forEach(b=>b.setAttribute('aria-pressed',String(activities.includes(b.textContent))));
+}
+function makeChoices(id,items,apply) {
+  items.forEach((v,i)=>{
+    const b=document.createElement('button');
+    b.type='button';
+    b.textContent=v;
+    if(id==='scores'){
+      b.setAttribute('aria-label',v+' out of 10');
+      b.style.setProperty('--tone',palette[i]);
+      b.style.setProperty('--tint',palette[i]+'21');
+    }
+    b.onclick=()=>{apply(v);changed();refresh()};
+    $(id).append(b);
+  });
+}
+makeChoices('scores',palette.map((_,i)=>i),v=>selected().score=v);
+makeChoices('qualities',E.qualities,v=>toggleItem(selected().qualities,v));
+makeChoices('activities',E.activities,v=>toggleItem(activities,v));
+$('duration').innerHTML=options(E.durations);
+function setTime(v=localNow()){
+  const [day,hm]=v.split('T');
+  $('date').value=day;
+  $('date').max=localNow().slice(0,10);
+  $('time').value=hm;
+}
+$('now').onclick=()=>{setTime();changed()};
+$('form').addEventListener('input',changed);
+function loadEntry(r=null,again=false){
+  editing=again?null:r?.id||null;
+  spots=r?structuredClone(r.spots):[];
+  if (again) spots.forEach(p=>{p.score=null;p.qualities=[]});
+  pending={score:null,qualities:[],detail:''};
+  activities=again?[]:[...(r?.activities||[])];
+  setTime(!again?r?.when:undefined);
+  $('duration').value=editing?r.duration:E.durations[0];
+  for (const id of ['impact','relief','notes']) $(id).value=editing?r[id]:'';
+  $('more').open=Boolean(editing&&(r.notes||r.impact||r.relief));
+  $('save').querySelector('span').textContent=editing?'Save changes':'Save entry';
+  $('reset').textContent=editing?'Cancel':'Clear';
+  $('error').hidden=true;
+  linking=false;
+  active=spots.length?0:-1;
+  mode='both';
+  mapMode('both');refresh();
+  dirty=again;
+}
+function confirmAction(title,text,label,fn) {
+  modal(title,'<p>'+esc(text)+'</p><div class="actions"><button id="no" class="outline">Cancel</button><button id="yes" class="primary">'+esc(label)+'</button></div><div class="warning" id="confirmError" hidden></div>');
+  $('no').onclick=dismiss;
+  $('yes').onclick=()=>{
+    try {fn();dismiss()}
+    catch(e){$('confirmError').textContent=e.message;$('confirmError').hidden=false}
+  };
+}
+function afterDiscard(fn){
+  if(!dirty) return fn();
+  confirmAction('Discard unsaved changes?','The current draft will be cleared. Saved records are unchanged.','Discard draft',fn);
+}
+$('reset').onclick=()=>afterDiscard(()=>{
+  const to=editing?'history':'entry';
+  loadEntry();changePage(to);
+});
+function entryError(msg,id){
+  $('error').textContent=msg;
+  $('error').hidden=false;
+  $(id)?.focus({preventScroll:true});
+  $('error').scrollIntoView({block:'nearest'});
+}
+$('form').onsubmit=ev=>{
+  ev.preventDefault();
+  const when=$('date').value+'T'+$('time').value;
+  if(!E.timeOK(when)||when>localNow())return entryError('Choose a valid local date and time up to now.','date');
+  if(!spots.length) return entryError('Mark a location on the body or use Add by name.','byName');
+  const unrated=spots.findIndex(p=>p.score===null);
+  if (unrated!==-1) {
+    choose(unrated);
+    return entryError('Choose a pain intensity for spot '+(unrated+1)+' ('+label(spots[unrated])+').','scores');
+  }
+  try{
+    const r=E.validate({id:editing||uniqueId(),when,spots,duration:$('duration').value,activities,
+      notes:$('notes').value.trim(),impact:$('impact').value.trim(),relief:$('relief').value.trim()},nodes);
+    const wasEdit=Boolean(editing);
+    if(wasEdit&&!records.some(row=>row.id===editing))throw Error('The original entry no longer exists.');
+    persist([r,...records.filter(row=>row.id!==r.id)]);
+    loadEntry();clearFilters();changePage('history');
+    notify(storage==='memory'?'Saved in memory only. Export before closing.':wasEdit?'Changes saved':'Entry saved on this device');
+  }catch(e){entryError(e.message,'save')}
+};
+function mini(points) {
+  const views=E.views.filter(v=>points.some(p=>p.marks.some(m=>m.view===v)));
+  return '<div class="minimap">'+views.map(v=>figure(v,points,-1,true)).join('')+'</div>';
+}
+const filters=()=>({from:$('from').value,to:$('to').value,region:$('area').value,side:$('laterality').value});
+function clearFilters(){for(const id of ['from','to','area','laterality']) $(id).value=''}
+$('area').innerHTML='<option value="">All locations</option>'+regionOptions();
+$('laterality').innerHTML='<option value="">All sides</option>'+options(E.sides);
+for (const id of ['from','to','area','laterality']) $(id).onchange=showHistory;
+$('clearFilters').onclick=()=>{clearFilters();showHistory()};
+function rowHTML(r,showNotes=true,showLinks=false) {
+  const detail=r.spots.map((p,i)=>'<div class="spotline"><span class="badge" style="background:'+palette[p.score]+'">'+(i+1)+'</span><div><strong>'+esc(locationText(p))+' · '+p.score+'/10</strong>'+
+    (p.qualities.length?' · '+esc(p.qualities.join(', ')):'')+(p.detail&&showNotes?'<div>'+esc(p.detail)+'</div>':'')+'</div></div>').join('');
+  const context=[r.duration==='Unknown'?'Duration unknown':r.duration,...r.activities].join(' · ');
+  const notes=[['impact','Impact'],['relief','Relief'],['notes','Notes']].filter(([key])=>showNotes && r[key])
+    .map(([k,title])=>'<p class="prose"><strong>'+title+'</strong>  '+esc(r[k])+'</p>').join('');
+  return '<div class="'+(showLinks?'storymap':'reportrow')+'">'+mini(r.spots)+'<div>'+
+    '<h3>'+pretty(r.when)+'</h3><div class="subtle small">'+esc(context)+'</div>'+detail+notes+'</div></div>';
+}
+function graph(rows){
+  const rs=rows.slice(0,20).reverse();
+  const xpos=i=>rs.length===1?242:31+424*i/(rs.length-1);
+  const pts=rs.map((r,i)=>[xpos(i),128-E.peak(r)*11.5]);
+  return '<svg class="trend" viewBox="0 0 480 161" role="img" aria-label="Peak pain ratings in chronological order '+rs.map(E.peak).join(', ')+'">'+
+    [0,5,10].map(i=>'<path stroke="#d7e4df" d="M27 '+(128-i*11.5)+'h434"/><text x="0" y="'+(132-i*11.5)+'" font-size="12" fill="#627472">'+i+'</text>').join('')+
+    '<polyline points="'+pts.map(p=>p.join(',')).join(' ')+'" stroke="#2b8a78" stroke-width="2.5" stroke-dasharray="4 4" fill="none"/>'+
+    pts.map(([x,y],i)=>'<circle cx="'+x+'" cy="'+y+'" r="5.5" fill="'+palette[E.peak(rs[i])]+'" stroke="white" stroke-width="1.5"><title>'+pretty(rs[i].when)+' · '+E.peak(rs[i])+'/10</title></circle>').join('')+
+    '<g fill="#4a625f" font-size="12"><text x="18" y="152">'+pretty(rs[0].when)+'</text>'+(rs.length>1?'<text x="459" text-anchor="end" y="152">'+pretty(rs.at(-1).when)+'</text>':'')+'</g></svg>';
+}
+function showHistory() {
+  const f=filters();
+  const rows=E.select(records,f);
+  const root=$('historyBody');
+  if(f.from && f.to && f.from>f.to) {root.innerHTML='<div class="warning">Choose the start date before the end date.</div>';return}
+  if(!rows.length){
+    root.innerHTML='<div class="card empty">'+icon('history')+'<h2>'+(records.length?'No entries match':'No entries yet')+'</h2><p class="subtle">'+(records.length?'Try removing a filter.':'Saved entries, locations and changes in intensity will appear here.')+'</p><button class="primary" id="start">'+(records.length?'Show all entries':'Log pain')+'</button></div>';
+    $('start').onclick=()=>{if(records.length){clearFilters();showHistory()}else changePage('entry')};
+    return;
+  }
+  const tally=E.counts(rows,r=>r.spots.map(label));
+  const activities=E.counts(rows,r=>r.activities);
+  const days=new Set(rows.map(r=>r.when.slice(0,10))).size;
+  const co=E.counts(rows,r=>{
+    const names=[...new Set(r.spots.map(label))].sort();
+    return names.flatMap((name,i)=>names.slice(i+1).map(next=>name+' + '+next));
+  }).filter(([,n])=>n>1);
+  const repeated=co.length?'<h3>Recorded together</h3>'+co.slice(0,4).map(([v,n])=>'<p class="small">'+esc(v)+' · '+n+' entries</p>').join('')+'<p class="small subtle">Same episode only. Co-occurrence does not tell us the cause.</p>':'';
+  root.innerHTML='<div class="historygrid"><div class="card"><div class="row"><h2>Peak pain per entry</h2><span class="pill">'+rows.length+' '+(rows.length===1?'entry':'entries')+'</span></div>'+
+    '<div class="sparkstats small"><span>'+days+' recorded '+(days===1?'day':'days')+'</span><span>Latest peak <b>'+E.peak(rows[0])+'/10</b></span></div>'+graph(rows)+
+    '<p class="small subtle">Highest matching spot rating per entry, up to 20 recent entries in order. Unlogged days are unknown.</p></div>'+
+    '<div class="card"><h2>Locations by entry</h2>'+tally.slice(0,5).map(([v,n])=>'<div class="bar"><div class="row"><span>'+esc(v)+'</span><b>'+n+'</b></div><div><b style="width:'+100*n/rows.length+'%"></b></div></div>').join('')+
+    (activities.length?'<p class="small subtle">Activities recorded · '+activities.slice(0,4).map(([v,n])=>esc(v)+' ('+n+')').join(', ')+'</p>':'')+repeated+'</div></div>'+
+    (f.region||f.side?'<p class="warning">Only matching spots are shown. Notes, actions and edits apply to the full entry.</p>':'')+
+    rows.map(r=>'<article class="card story" data-id="'+r.id+'">'+rowHTML(r,true,true)+
+      '<div class="chips">'+refs(r.spots.map(p=>p.region))+'</div>'+
+      (E.common(nodes,r.spots.map(p=>p.region)).length?'<div class="small subtle">Shared references, no cause inferred</div><div class="chips">'+refs(E.common(nodes,r.spots.map(p=>p.region)))+'</div>':'')+
+      '<div class="actions"><button data-op="delete" class="danger">Delete</button><button data-op="edit" class="quiet">'+icon('edit')+'Edit</button><button data-op="repeat" class="outline">Log again</button></div></article>').join('');
+}
+$('historyBody').onclick=ev=>{
+  const op=ev.target.closest('[data-op]')?.dataset.op;
+  if(!op) return;
+  const row=records.find(r=>r.id===ev.target.closest('[data-id]').dataset.id);
+  if(op==='delete') {
+    confirmAction('Delete the entire entry?',pretty(row.when)+' · All '+row.spots.length+' spots and notes will be deleted from this browser.','Delete entry',()=>{
+      persist(records.filter(r=>r.id!==row.id));
+      if(editing===row.id)loadEntry();
+      showHistory();
+    });
+  } else afterDiscard(()=>{loadEntry(row,op==='repeat');changePage('entry')});
+};
+const names=Object.values(nodes);
+for(const id of ['regionOne','regionTwo']){
+  $(id).innerHTML='<option value="">Choose a region</option>'+regionOptions();
+  $(id).onchange=compareRegions;
+}
+function compareRegions(){
+  const ids=[$('regionOne').value,$('regionTwo').value],root=$('comparison');
+  if(!ids.every(Boolean)){root.replaceChildren();return}
+  if(ids[0]===ids[1]){root.textContent='Choose two different regions.';return}
+  const matches=(r,id)=>r.spots.some(p=>p.region===id);
+  const both=records.filter(r=>ids.every(id=>matches(r,id))).length;
+  const shared=E.common(nodes,ids);
+  root.innerHTML='<p class="small subtle">All saved entries, either side · '+
+    ids.map(id=>esc(nodes[id].name)+' '+records.filter(r=>matches(r,id)).length).join(' · ')+' · Together '+both+'</p>'+
+    (shared.length ? shared.map(id=>'<button class="itemlink" data-node="'+id+'">'+esc(nodes[id].name)+' <small>'+esc(nodes[id].type)+'</small></button><div class="small">'+esc(nodes[id].summary)+'</div>').join('') :
+      '<p>No shared reference in this edition. This cannot exclude a connection.</p>')+
+    '<div class="chips">'+refs(ids)+'</div>';
+}
+$('category').innerHTML='<option value="">All categories</option>'+options([...new Set(names.map(n=>n.type))]);
+let current='mapmethod', trail=[];
+const normalized=s=>s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'');
+function matches() {
+  const cat=$('category').value, q=$('search').value.toLowerCase().trim().split(/\s+/).map(normalized);
+  const hits=names.filter(n=>(!cat||cat===n.type)&&q.every(w=>normalized([n.name,n.id,n.summary,...(n.aliases||[])].join(' ')).includes(w)));
+  const rank=n=>q.every(w=>normalized(n.name+' '+n.id).includes(w))?0:1;
+  hits.sort((a,b)=>rank(a)-rank(b)||a.name.localeCompare(b.name));
+  return hits;
+}
+function renderAtlas(query=false) {
+  const hits=matches();
+  $('resultCount').textContent=hits.length+' of '+names.length+' entries';
+  if(query && hits.length){trail=[];current=hits[0].id}
+  $('matches').innerHTML=hits.map(n=>'<button data-node="'+n.id+'" '+(n.id===current?'aria-current="true"':'')+'>'+esc(n.name)+'<small>'+esc(n.type)+'</small></button>').join('') || '<p class="subtle">No match. Try a body area, structure or term.</p>';
+  if(!hits.length) {
+    $('article').innerHTML='<h2>No results</h2><p>Clear the category or use a shorter search.</p><button id="clearSearch" class="outline">Show all entries</button>';
+    $('clearSearch').onclick=()=>{$('search').value='';$('category').value='';renderAtlas();$('search').focus()};
+    return;
+  }
+  const n=nodes[current];
+  const related=[...new Set([...n.links,...n.incoming])];
+  const groups=[...new Set(related.map(k=>nodes[k].type))];
+  $('article').innerHTML='<div class="row"><span class="pill">'+esc(n.type)+'</span>'+(trail.length?'<button class="link" id="prev">'+icon('back')+'Previous</button>':'')+'</div>'+
+    '<h2>'+esc(n.name)+'</h2>'+(n.aliases?'<p class="subtle small">'+esc(n.aliases.join(' · '))+'</p>':'')+
+    '<p class="articletext">'+esc(n.summary)+'</p>'+
+    (n.id==='mapmethod'?'<h3>How the structures fit together</h3><div class="chips">'+refs(['bone','capsule','movementterms','nervebuild','rootpath','reflex','nociception'])+'</div>':'')+
+    (n.type==='Region'?'<p class="small subtle">References for discussion. This location cannot tell which structure is responsible.</p>':'')+
+    groups.map(type=>'<h3>'+esc(type)+' references</h3><div class="chips">'+refs(related.filter(id=>nodes[id].type===type))+'</div>').join('')+
+    '<div class="sources"><h3>Sources</h3>'+citations(n.sources)+'</div>';
+  if ($('prev')) $('prev').onclick=()=>{current=trail.pop();renderAtlas();$('article').scrollIntoView({block:'nearest'})};
+}
+$('search').oninput=$('category').onchange=()=>{renderAtlas(true);$('matches').scrollTop=0};
+document.addEventListener('click',ev=>{
+  const id=ev.target.closest('[data-node]')?.dataset.node;
+  if(!id)return;
+  if(page!=='atlas'){
+    trail=[];$('search').value='';$('category').value='';
+    current=id;changePage('atlas');
+  } else {
+    if(current!==id) trail.push(current);
+    if(!matches().some(n=>n.id===id)) {$('search').value='';$('category').value=''}
+    current=id;renderAtlas();
+  }
+  $('article').scrollIntoView({block:'nearest'});
+});
+
+$('backup').onclick=()=>{
+  modal('My data','<p><b>'+records.length+' saved '+(records.length===1?'entry':'entries')+'</b> · '+(storage==='memory'?'Temporary memory':'This browser only')+'</p>'+
+    '<p>This journal has no account or automatic sync. Moving the HTML file, another browser, private mode or clearing site data can hide or erase entries. Keep a backup before changing devices.</p>'+
+    '<p>Entries and exported files are unencrypted. Use a private device and keep backups separate from the shareable tool. A backup includes all notes. For a visit use the report instead.</p>'+
+    '<div class="buttonstack"><button id="export" class="primary">'+icon('download')+'Download JSON backup</button>'+
+    '<label>Restore from a backup<input type="file" id="import" accept=".json,application/json"></label></div>'+
+    '<div id="importResult" role="status"></div><button id="erase" class="danger">Delete all saved entries</button>');
+  $('erase').disabled=!records.length;
+  $('export').disabled=!records.length;
+  $('export').onclick=()=>{
+    download('pain-atlas-'+localNow().slice(0,10)+'.json',E.encode(records),'application/json');
+    memoryDirty=false;
+  };
+  $('import').onchange=async()=>{
+    const file=$('import').files[0],root=$('importResult');
+    root.replaceChildren();
+    if(!file)return;
+    try{
+      if(file.size>24*1024*1024)throw Error('Use a backup no larger than 24 MB.');
+      const incoming=E.decode(await file.text(),nodes);
+      if(!root.isConnected||$('import').files[0]!==file)return;
+      const {add,conflicts,same}=E.merge(records,incoming);
+      root.innerHTML='<p>'+add.length+' new · '+same+' identical · '+conflicts+' edited versions with matching IDs. Existing entries are kept. Conflicts are skipped.</p>'+
+        (add.length?'<button class="outline" id="merge">Import '+add.length+' new entries</button>':'');
+      if(add.length)$('merge').onclick=()=>{
+        try{persist([...records,...add]);dismiss();clearFilters();changePage('history');notify('Imported '+add.length+' entries')}
+        catch(err){root.textContent=err.message}
+      };
+    } catch {root.textContent='Cannot read this backup. Check that it is an unmodified Pain Atlas JSON file under 24 MB. Nothing was imported.'}
+  };
+  $('erase').onclick=()=>confirmAction('Delete all saved entries?','This removes '+records.length+' saved entries from this browser. Download a backup first if you need them.','Delete saved entries',()=>{
+    persist([]);if(editing)loadEntry();clearFilters();if(page==='history')showHistory();notify('Local entries deleted');
+  });
+};
+function reportContent(rows,f,include){
+  const tally=E.counts(rows,r=>r.spots.map(label));
+  return '<h2>Pain journal · Visit summary</h2><div class="reportmeta"><p>Patient-reported observations · '+rows.length+' '+(rows.length===1?'entry':'entries')+' · '+esc(f.from||rows.at(-1).when.slice(0,10))+' to '+esc(f.to||rows[0].when.slice(0,10))+'</p>'+
+    '<p class="small">'+esc([f.side,f.region&&nodes[f.region].name].filter(Boolean).join(' · ')||'All locations')+' · '+(include?'Includes free text for whole episodes':'Free text omitted')+'</p>'+
+    '<p class="small">Local times as entered. Left and right are the patient’s. Repeated numbers in different views show one reported spot. Side labels refer to the patient and view labels to the viewing angle. Scores range from 0 (no pain) to 10 (worst possible). Unrecorded times are unknown.</p>'+
+    '<p><b>Entries by location</b> · '+tally.map(([loc,n])=>esc(loc)+' ('+n+')').join(', ')+'</p></div>'+
+    rows.map(r=>rowHTML(r,include)).join('');
+}
+$('report').onclick=()=>{
+  const f=page==='history'?filters():{};
+  const rows=E.select(records,f);
+  if(!rows.length) return modal('Visit report','<p>'+(records.length?'No entries match the History filters. Change the filters to prepare a report.':'Save a pain entry to prepare a visit report.')+'</p>');
+  modal('Review visit report','<p>Use History filters to limit dates, locations or sides. Only saved observations are included. Review notes for private details before sharing.</p>'+
+    '<label><input id="include" type="checkbox" style="width:auto;min-height:auto;accent-color:var(--green)"> Include notes, exact location details, impact and relief</label>'+
+    '<div class="actions"><button id="text" class="outline">'+icon('download')+'Save text</button><button id="paper" class="primary">'+icon('print')+'Print / Save PDF</button></div><div class="divider"></div><div id="preview"></div>',true);
+  function update(){
+    $('preview').innerHTML=reportContent(rows,f,$('include').checked);
+    $('print').innerHTML=reportContent(rows,f,$('include').checked);
+  }
+  update();
+  $('include').onchange=update;
+  $('paper').onclick=()=>window.print();
+  $('text').onclick=()=>{
+    const include=$('include').checked;
+    const lines=['Pain journal · Visit summary',$('preview').querySelector('.reportmeta').innerText
+      .replace('Repeated numbers in different views show one reported spot. Side labels refer to the patient and view labels to the viewing angle. ',''),''];
+    for (const r of rows){
+      lines.push(pretty(r.when),[r.duration==='Unknown'?'Duration unknown':r.duration,...r.activities].join(' · '));
+      r.spots.forEach((p,i)=>lines.push('  '+(i+1)+'. '+[locationText(p),p.score+'/10',...p.qualities,include?p.detail:''].filter(Boolean).join(' · ')));
+      for (const k of ['impact','relief','notes']) if(include && r[k]) lines.push(cap(k)+' · '+r[k]);
+      lines.push('');
+    }
+    download('visit-report-'+localNow().slice(0,10)+'.txt',lines.join('\n'),'text/plain;charset=utf-8');
+  };
+};
+boot();
+loadEntry();
+</script>
+</body></html>

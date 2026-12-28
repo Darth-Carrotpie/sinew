@@ -1,0 +1,3 @@
+* text=auto eol=lf
+wiki/log.md merge=wiki-log
+wiki/index.md merge=wiki-index

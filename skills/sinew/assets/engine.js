@@ -1,0 +1,147 @@
+/* Domain and interchange rules. No browser APIs or network requests. */
+const AtlasEngine = (() => {
+  const qualities = ['Aching','Sharp','Burning','Throbbing','Tingling','Numbness','Stiffness','Swelling','Weakness'];
+  const activities = ['At rest','Walking','Sitting','Standing','Exercise','Lifting','Waking up','During sleep','After injury','Other'];
+  const durations = ['Unknown','Under 1 min','1–5 min','5–30 min','30–60 min','1–4 hours','4–12 hours','12–24 hours','Over a day','Ongoing'];
+  const format = 'pain-atlas/2';
+  const sides = ['Left','Right','Centre'];
+  const central = new Set(['head','face','jaw','neck','chest','thorax','abdomen','lumbar','sacrumarea','pelvis','saddle']);
+  const sideOptions = (id,view) => central.has(id) && !(id==='abdomen' && view==='back') ? sides : sides.slice(0,2);
+  const views = ['front','back','left','right'];
+  const profile = view=>view==='left'||view==='right';
+  const landmark = (region,view)=>region[profile(view)?'profile':view];
+  const camera = view=>({front:'Front',back:'Back',left:'Left side',right:'Right side'})[view];
+  function markOK(m,side) {
+    if(!m || !views.includes(m.view) || !Number.isInteger(m.x) || !Number.isInteger(m.y) ||
+        Math.abs(m.x)>185 || m.y<0 || m.y>780) return false;
+    // A profile's horizontal axis is front-to-back, never patient laterality.
+    if(profile(m.view)) return true;
+    if(side==='Centre') return Math.abs(m.x)<=11;
+    return m.x!==0 && (m.x>0)===((m.view==='front')===(side==='Left'));
+  }
+  function mark({view,x,y}) {return {view,x,y}}
+  function single({region,side,...point}) {return {region,side,marks:[mark(point)]}}
+  function setMark(spot,point) {
+    if(!markOK(point,spot.side)) throw Error('Mark the patient’s '+spot.side.toLowerCase()+' on this view. To record a different site, select New spot.');
+    const m=mark(point),marks=spot.marks.slice();
+    const i=marks.findIndex(p=>p.view===m.view);
+    if(i===-1) marks.push(m); else marks[i]=m;
+    return {...spot,marks};
+  }
+  function removeMark(spot,view) {
+    const marks=spot.marks.filter(m=>m.view!==view);
+    if(!marks.length) throw Error('Each spot needs at least one mark.');
+    return {...spot,marks};
+  }
+  const limited = (value, n) => typeof value === 'string' && value.length <= n;
+  const has = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
+  function timeOK(v) {
+    if (typeof v !== 'string' || !/^(?:19|20)\d\d-\d\d-\d\dT\d\d:\d\d$/.test(v)) return false;
+    const d = new Date(v + ':00Z');
+    return Number.isFinite(+d) && d.toISOString().slice(0,16) === v;
+  }
+  function validate(record, nodes) {
+    if (!record || typeof record.id !== 'string' || !/^[a-zA-Z0-9-]{8,70}$/.test(record.id) ||
+        !timeOK(record.when) || !durations.includes(record.duration) ||
+        !Array.isArray(record.activities) || !record.activities.every(a=>activities.includes(a)) ||
+        record.activities.length > activities.length || !limited(record.notes,2000) ||
+        !limited(record.impact,300) || !limited(record.relief,300) ||
+        !Array.isArray(record.spots) || !record.spots.length || record.spots.length > 40)
+      throw Error('Invalid entry. Check the date, time and required fields.');
+    const {id,when,duration,notes,impact,relief} = record;
+    const spots = record.spots.map(p=>{
+      if (!p || typeof p.region !== 'string' || !has(nodes,p.region) || nodes[p.region].type !== 'Region' ||
+          !sideOptions(p.region).includes(p.side) ||
+          !Array.isArray(p.marks) || !p.marks.length || p.marks.length>views.length ||
+          !p.marks.every(m=>markOK(m,p.side)) || new Set(p.marks.map(m=>m.view)).size!==p.marks.length ||
+          !Number.isInteger(p.score) || p.score < 0 || p.score > 10 || !limited(p.detail,130) ||
+          !Array.isArray(p.qualities) || p.qualities.length>qualities.length || !p.qualities.every(v=>qualities.includes(v)))
+        throw Error('Invalid location or pain rating. Use whole numbers from 0 to 10.');
+      const {region,side,marks,score,detail} = p;
+      return {region,side,marks:marks.map(mark),score,detail,qualities:[...new Set(p.qualities)]};
+    });
+    return {id,when,duration,activities:[...new Set(record.activities)],impact,relief,notes,spots};
+  }
+  function decode(raw,nodes) {
+    const data = JSON.parse(raw);
+    if (!data || ![format,'pain-atlas/1'].includes(data.format) || !Array.isArray(data.entries) || data.entries.length > 20000)
+      throw Error('Choose a Pain Atlas version 1 or 2 backup with up to 20,000 entries.');
+    const rows = data.entries.map(r=>{
+      if(data.format===format) return validate(r,nodes);
+      // The first edition stored a single view directly on each spot.
+      if(!Array.isArray(r?.spots)) throw Error('Invalid entry.');
+      const spots=r.spots.map(p=>{
+        if(!p||!['front','back'].includes(p.view)||p.marks!==undefined||!nodes[p.region]?.[p.view])
+          throw Error('Invalid original mark.');
+        return {...p,marks:[mark(p)]};
+      });
+      return validate({...r,spots},nodes);
+    });
+    if (new Set(rows.map(r=>r.id)).size !== rows.length) throw Error('Duplicate entry IDs in file.');
+    return rows;
+  }
+  const encode = entries => JSON.stringify({format,entries});
+  function merge(old, incoming) {
+    const map = new Map(old.map(r=>[r.id,r]));
+    let conflicts = 0, same = 0;
+    const add = incoming.filter(r=>{
+      if (!map.has(r.id)) return true;
+      if (JSON.stringify(r) === JSON.stringify(map.get(r.id))) same++;
+      else conflicts++;
+      return false;
+    });
+    return {add,conflicts,same};
+  }
+  function place(region,view,side) {
+    const [x,y] = landmark(region,view);
+    if(profile(view)) return {x:view==='left'?x:-x,y,side,view,region:region.id};
+    return {x:side==='Centre'?0:(side==='Right' ? 1 : -1)*(view==='back'?1:-1)*x,
+      y,side,view,region:region.id};
+  }
+  function locate(nodes,view,x,y) {
+    if(profile(view)){
+      const candidates=Object.values(nodes).filter(n=>n.type==='Region' && n.profile);
+      const anterior=view==='left'?x:-x;
+      const distance=({profile:[cx,cy]})=>{
+        if(y>216 && y<418 && (anterior<-65)!==(cx<-65)) return Infinity;
+        return (anterior-cx)**2+(y-cy)**2;
+      };
+      const region=candidates.reduce((a,b)=>distance(a)<distance(b)?a:b);
+      return {view,x:Math.round(x),y:Math.round(y),side:view==='left'?'Left':'Right',region:region.id};
+    }
+    const ax = Math.abs(x);
+    const candidates = Object.values(nodes).filter(n=>n.type==='Region' && n[view]);
+    // Keep an arm separate from the adjacent trunk at the same height.
+    const distance = n=>{
+      const [cx,cy] = n[view];
+      if (y>168 && y<425 && (ax>82)!==(cx>82)) return Infinity;
+      if (y>=423 && y<551 && n.id!=='thigh' && ax<82) return Infinity;
+      if (y>=750 && view==='front' && !['foot','toes'].includes(n.id)) return Infinity;
+      return (ax-cx)**2 + (y-cy)**2;
+    };
+    const region = candidates.reduce((a,b)=>distance(a)<distance(b)?a:b);
+    const midline = Math.min(11,region[view][0]);
+    const side = ax<midline && sideOptions(region.id,view).includes('Centre') ? 'Centre' : ((x>0)===(view==='back')?'Right':'Left');
+    const roundedX = Math.round(x) || (side==='Centre'?0:x>0?1:-1);
+    return {x:roundedX,y:Math.round(y),side,view,region:region.id};
+  }
+  function select(rows,{from='',to='',region='',side=''}={}) {
+    return rows.filter(r=>(!from || r.when.slice(0,10)>=from) && (!to || r.when.slice(0,10)<=to))
+      .map(r=>({...r,spots:r.spots.filter(s=>(!region||s.region===region)&&(!side||s.side===side))}))
+      .filter(r=>r.spots.length).sort((a,b)=>b.when.localeCompare(a.when));
+  }
+  const peak = row => Math.max(...row.spots.map(p=>p.score));
+  function counts(rows,items) {
+    const tally = new Map();
+    for (const row of rows) for (const item of new Set(items(row))) tally.set(item,(tally.get(item)||0)+1);
+    return [...tally].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+  }
+  // Restrict connections to explicitly curated links shared by two different regions.
+  function common(nodes,ids) {
+    const keys = [...new Set(ids)];
+    if (keys.length<2) return [];
+    return nodes[keys[0]].links.filter(k=>keys.slice(1).every(id=>nodes[id].links.includes(k)));
+  }
+  return {qualities,activities,durations,sides,sideOptions,views,profile,camera,landmark,markOK,single,setMark,removeMark,timeOK,validate,encode,decode,merge,place,locate,select,peak,counts,common};
+})();
+if (typeof module !== 'undefined') module.exports = AtlasEngine;

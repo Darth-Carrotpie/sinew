@@ -1,0 +1,14 @@
+{
+  "name": "sinew-marketplace",
+  "description": "A human body wiki and an offline pain journal for Claude Code and Codex.",
+  "owner": {
+    "name": "Darth-Carrotpie"
+  },
+  "plugins": [
+    {
+      "name": "sinew",
+      "source": "./",
+      "description": "Maintain a cited human anatomy wiki, trace connections between body regions, and record pain from several angles in an offline journal."
+    }
+  ]
+}

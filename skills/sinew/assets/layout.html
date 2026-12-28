@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Pain Atlas · Personal symptom journal</title>
+<style>{{style.css}}</style>
+</head>
+<body>
+<header><div class="wrap top">
+  <div class="brand"><svg viewBox="0 0 42 42" width="38" height="38" aria-hidden="true"><g fill="currentColor"><path id="petal" d="M18 18C7 17 5 10 7 3c10 0 14 6 11 15Z"/><use href="#petal" transform="rotate(90 21 21)"/><use href="#petal" transform="rotate(180 21 21)"/><use href="#petal" transform="rotate(270 21 21)"/><circle cx="21" cy="21" r="3.1"/></g></svg>Pain Atlas</div>
+  <nav aria-label="Main"><button data-page="entry" aria-current="page"><i data-icon="crosshair"></i>Log pain</button><button data-page="history"><i data-icon="history"></i>History <span id="count" hidden></span></button><button data-page="atlas"><i data-icon="book"></i>Anatomy</button></nav>
+  <div class="actions"><button id="backup" class="quiet" title="Backup, restore and local storage"><i data-icon="data"></i><span>My data</span></button><button id="report" class="outline"><i data-icon="file"></i>Visit report</button></div>
+</div></header>
+<main class="wrap" id="main">
+  <noscript>Open this file in a browser with JavaScript enabled. It works offline.</noscript>
+  <div id="storageWarning" class="warning" role="alert" hidden></div>
+  <div class="pagehead">
+    <div><h1 tabindex="-1" id="title">New pain entry</h1><p id="subtitle">Mark where you feel it, then record what happened.</p></div>
+    <button class="help" id="help"><i data-icon="help"></i>When to get help</button>
+  </div>
+  <section id="entry">
+    <form id="form" novalidate>
+      <section class="card mapcard" aria-labelledby="mapTitle">
+        <div class="row maphead"><h2 id="mapTitle">Body map</h2>
+          <div class="seg" id="mapMode" role="group" aria-label="Map views">
+            <button type="button" data-view="both" aria-pressed="true">Pair</button>
+            <button type="button" data-view="front">Front</button><button type="button" data-view="back">Back</button>
+            <button type="button" data-view="left" aria-label="Left side">Left</button><button type="button" data-view="right" aria-label="Right side">Right</button>
+            <button type="button" data-view="all">All 4</button>
+          </div>
+        </div>
+        <div class="anglebar" id="anglebar" hidden>
+          <div class="row">
+            <span id="currentLocation"></span>
+            <div class="seg" role="group" aria-label="What to mark">
+              <button type="button" aria-pressed="true" id="newPoint">New spot</button>
+              <button type="button" aria-pressed="false" id="samePoint">Same spot</button>
+            </div>
+          </div>
+          <div id="angleHint" class="small" aria-live="polite"></div>
+          <div id="markedViews"></div>
+        </div>
+        <div id="map" aria-label="Select a location on the body or use Add by name"></div>
+        <div class="mapbar"><span id="hint" aria-live="polite">Tap the body to add a spot</span><button type="button" class="link" id="byName"><i data-icon="plus"></i><span id="byNameText">Add by name</span></button></div>
+        <div id="caution" class="warning" role="status" hidden></div>
+        <div id="spots"></div>
+      </section>
+      <section class="card details" aria-labelledby="detailsTitle">
+        <div class="row"><h2 id="detailsTitle">Entry details</h2><button class="link small" id="now" type="button"><i data-icon="clock"></i>Use now</button></div>
+        <div class="when fields">
+          <label>Date<input type="date" id="date" required></label>
+          <label>Time<input type="time" id="time" required></label>
+          <label>Duration<select id="duration"></select></label>
+        </div>
+        <div class="divider"></div>
+        <div class="row"><h3 id="rateTitle">Pain intensity</h3><span class="subtle small" id="activeSpot">Per spot</span></div>
+        <div id="scores" role="group" aria-labelledby="rateTitle"></div>
+        <div class="ends"><span>No pain</span><span>Worst possible</span></div>
+        <h3 id="qualityTitle">How did it feel?</h3>
+        <div id="qualities" class="chips" role="group" aria-labelledby="qualityTitle"></div>
+        <div class="divider"></div>
+        <label id="activityTitle">What were you doing?</label>
+        <div id="activities" class="chips" role="group" aria-labelledby="activityTitle"></div>
+        <details id="more"><summary><i data-icon="note"></i>Notes, impact and relief <i data-icon="chevron"></i></summary>
+          <div class="fields"><label>What changed or triggered it?<textarea id="notes" rows="3" maxlength="2000" placeholder="Onset, order of symptoms, injury or exact duration…"></textarea></label>
+          <label>Effect on daily life<input id="impact" maxlength="300" placeholder="Sleep, movement, work…"></label>
+          <label>What helped?<input id="relief" maxlength="300" placeholder="Rest, position, treatment and response…"></label></div>
+        </details>
+        <div id="error" class="warning" role="alert" hidden></div>
+        <div class="savebar"><button type="button" id="reset" class="quiet">Clear</button><button class="primary" type="submit" id="save"><i data-icon="check"></i><span>Save entry</span></button></div>
+        <div class="small lock"><i data-icon="lock"></i><span id="localHint">Stored in this browser on this device</span></div>
+      </section>
+    </form>
+    <div id="connections"></div>
+  </section>
+  <section id="history" hidden>
+    <div class="filters card fields"><label>From<input type="date" id="from"></label><label>Through<input type="date" id="to"></label><label>Location<select id="area"></select></label><label>Side<select id="laterality"></select></label><button class="quiet" id="clearFilters">Reset filters</button></div>
+    <div id="historyBody"></div>
+  </section>
+  <section id="atlas" hidden>
+    <div class="compare card">
+      <details id="compare"><summary><i data-icon="crosshair"></i>Compare two body regions<i data-icon="chevron"></i></summary>
+        <p class="subtle small">Explore links between any two areas, even across different days. Shared references can suggest questions for an exam. They cannot establish a shared cause.</p>
+        <div class="fields"><label>First region<select id="regionOne"></select></label><label>Second region<select id="regionTwo"></select></label></div>
+        <div id="comparison" class="connect-result" aria-live="polite"></div>
+      </details>
+    </div>
+    <div class="atlas">
+      <aside class="card"><label class="sr" for="search">Search the atlas</label><div class="search"><i data-icon="search"></i><input id="search" type="search" placeholder="Search nerve, joint, symptom…"></div><select id="category" aria-label="Type of entry"></select><div id="resultCount" class="small subtle"></div><div id="matches"></div></aside>
+      <article id="article" class="card"></article>
+    </div>
+  </section>
+  <footer><span>Personal observations can guide a conversation with a clinician. A body map cannot diagnose a condition.</span><button id="about" class="link">About &amp; sources</button></footer>
+</main>
+<dialog id="dialog" aria-labelledby="dialogTitle"><div id="dialogBody"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<div id="print"></div>
+<script id="data" type="application/json">{{atlas-data}}</script>
+<script>{{engine.js}}</script>
+<script>{{app.js}}</script>
+</body></html>
