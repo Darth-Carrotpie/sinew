@@ -107,6 +107,22 @@ const AtlasEngine = (() => {
     return rows;
   }
   const encode = entries => JSON.stringify({format,entries});
+  // An earlier handoff may have omitted free text. Allow filling blanks only
+  // when every structured value and every existing nonblank field agrees.
+  function migrate(rows,incoming) {
+    const known=new Map(rows.map(r=>[r.id,r]));
+    let added=0,enriched=0,same=0,conflicts=0;
+    for(const r of incoming){
+      const current=known.get(r.id);
+      if(!current){known.set(r.id,r);added++;continue}
+      const filled={...current,notes:current.notes||r.notes,impact:current.impact||r.impact,
+        relief:current.relief||r.relief,spots:current.spots.map((p,i)=>({...p,detail:p.detail||r.spots[i]?.detail}))};
+      if(JSON.stringify(filled)!==JSON.stringify(r)){conflicts++;continue}
+      if(JSON.stringify(current)===JSON.stringify(r)){same++;continue}
+      known.set(r.id,r);enriched++;
+    }
+    return {rows:[...known.values()],added,enriched,same,conflicts};
+  }
   function merge(old, incoming) {
     const map = new Map(old.map(r=>[r.id,r]));
     let conflicts = 0, same = 0;
@@ -170,6 +186,6 @@ const AtlasEngine = (() => {
     if (keys.length<2) return [];
     return nodes[keys[0]].links.filter(k=>keys.slice(1).every(id=>nodes[id].links.includes(k)));
   }
-  return {qualities,qualityExamples,activities,extraActivities,durations,sides,sideOptions,views,profile,camera,landmark,markOK,single,setMark,removeMark,timeOK,validate,encode,decode,merge,place,locate,select,peak,peakSeries,counts,common};
+  return {qualities,qualityExamples,activities,extraActivities,durations,sides,sideOptions,views,profile,camera,landmark,markOK,single,setMark,removeMark,timeOK,validate,encode,decode,migrate,merge,place,locate,select,peak,peakSeries,counts,common};
 })();
 if (typeof module !== 'undefined') module.exports = AtlasEngine;

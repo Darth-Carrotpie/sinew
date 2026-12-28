@@ -44,6 +44,16 @@ button.danger:hover{background:#fcece5}
 .pagehead,.row,.mapbar,.ends,footer{justify-content:space-between;gap:12px}
 .pagehead{margin:29px 0 23px;align-items:center}
 .pagehead p{color:var(--muted);margin-top:5px;font-size:15px}
+.pageTools{display:flex;align-items:center;justify-content:flex-end;gap:12px;flex-shrink:0}
+.sessionButton{padding:9px 14px;border:1px solid #c9dcd7;background:#fff;color:var(--green);font-size:13px;border-radius:24px}
+.sessionButton.linked,.sessionScope{background:var(--pale);color:var(--ink);border-color:#b3daca}
+.sessionButton.paused{background:#fff2e9;border-color:#f0c2ae;color:#903825}
+.sessionButton .ico,.sessionAction .ico{width:16px;height:16px}
+.sessionScope{padding:11px 14px;border-radius:10px;margin:12px 0}
+#migration{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;margin-bottom:16px;flex-wrap:wrap}
+#migration button{flex-shrink:0}
+#sessionCode{font:600 16px/1.5 ui-monospace,Consolas,monospace;text-transform:uppercase;letter-spacing:.1em}
+.sessionScope strong{font-weight:650}
 .help{color:#9b4c32;background:#fff8f1;border:1px solid #eedbcc;font-size:13px;border-radius:24px;padding:9px 14px}
 .help:hover{background:#ffead8}
 .card{background:white;border-radius:var(--r);border:1px solid var(--line);box-shadow:var(--shadow);min-width:0}
@@ -269,6 +279,8 @@ li{margin:8px 0}
   nav button{padding:0 8px;font-size:14px}
 }
 @media(max-width:890px){
+  .pageTools{flex-direction:column;align-items:flex-end;gap:7px}
+  .sessionButton{padding:7px 12px;font-size:12px}
   .wrap{width:min(94%,690px)}
   #form,.historygrid,.atlas{grid-template-columns:1fr}
   .filters{grid-template-columns:1fr 1fr}
@@ -311,14 +323,16 @@ li{margin:8px 0}
   .brand{font-size:19px;gap:4px}.brand svg{width:30px;height:31px}
   .top .actions{gap:0}#backup span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
   #language button{padding-inline:8px}
-  :lang(lt) .help{position:static;margin-top:8px}
+  .pageTools{flex-flow:row wrap;justify-content:flex-start;align-items:center;margin-top:9px;gap:8px}
+  .pageTools .help,.pageTools .sessionButton{position:static;padding:7px 10px;gap:5px;font-size:12px}
+  :lang(lt) .pageTools .help,:lang(lt) .pageTools .sessionButton{padding:7px 8px;font-size:11px}
   :lang(lt) #mapMode{flex:1 1 100%;display:grid;grid-template-columns:repeat(3,1fr)}
   :lang(lt) .mapbar button{white-space:normal}
   :lang(lt) .minimap figcaption{font-size:10px;padding-inline:3px}
   :lang(lt) nav .ico{display:none}
   .top .actions button{gap:5px}nav button{font-size:13px;padding-inline:4px;gap:5px}
   .pagehead{position:relative;display:block;margin:18px 0 14px}
-  h1{font-size:24px;min-height:30px}.help{position:absolute;top:0;right:0;font-size:11px;gap:4px;padding:7px 8px}
+  h1{font-size:24px;min-height:30px}
   .help .ico{width:15px;height:15px}
   .pagehead p{font-size:13px;margin-top:6px}
   h2{font-size:18px}.maphead{padding:11px 13px}.seg button{padding:6px 10px;font-size:12px}
@@ -343,7 +357,7 @@ li{margin:8px 0}
 @media(max-width:440px){
   #report span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 }
-@media(max-width:355px){.help{position:static;margin-top:9px}.seg button{padding-inline:7px}.brand{font-size:17px}nav .ico{display:none}
+@media(max-width:355px){.seg button{padding-inline:7px}.brand{font-size:17px}nav .ico{display:none}
   .top .actions>button{padding:8px 6px}#language button{padding-inline:6px}.top .actions{gap:0}
 }
 @media print{

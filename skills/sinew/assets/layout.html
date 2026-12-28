@@ -24,8 +24,13 @@
   <div id="storageWarning" class="warning" role="alert" hidden></div>
   <div class="pagehead">
     <div><h1 tabindex="-1" id="title">New pain entry</h1><p id="subtitle">Mark where you feel it, then record what happened.</p></div>
-    <button class="help" id="help"><i data-icon="help"></i>When to get help</button>
+    <div class="pageTools">
+      <button id="session" class="sessionButton" hidden aria-haspopup="dialog"><i data-icon="chain"></i><span id="sessionLabel" aria-live="polite"></span></button>
+      <button class="help" id="help"><i data-icon="help"></i>When to get help</button>
+    </div>
   </div>
+  <div id="sessionWarning" class="warning" role="alert" hidden></div>
+  <div id="migration" class="card" hidden></div>
   <section id="entry">
     <form id="form" novalidate>
       <section class="card mapcard" aria-labelledby="mapTitle">
@@ -115,5 +120,6 @@
 <div id="print"></div>
 <script id="data" type="application/json">{{atlas-data}}</script>
 <script>{{engine.js}}</script>
+<script>{{session.js}}</script>
 <script>{{app.js}}</script>
 </body></html>

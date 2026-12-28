@@ -4,6 +4,14 @@
 
 Sinew helps a person trace what connects two parts of the body and what a clinician might examine. Its deliverables are editable, cited Markdown chapters. The offline journal uses those same pages. A change to a chapter flows into the next build.
 
+## Recommended setup for personal tracking
+
+**Keep your health records in a private repository you control.** If you already have one, use it for your symptom journal, lab results and visit notes. Sinew provides the tools. Your history stays in your project when you update the skill or start a new session.
+
+You can keep the repository entirely on your computer. If you choose to sync between devices, check that the remote is private and review who has access. Pain Atlas writes unencrypted JSON, and Git history can retain details you later remove.
+
+[Set up a repository journal](pain-atlas/README.md#repository-journal) to save entries directly to your project and review the full history without exporting it each time.
+
 ## Pain Atlas quickstart
 
 Open [pain-atlas/index.html](pain-atlas/index.html) in your browser. If you’re on GitHub, download the file first. Pain Atlas works offline without a plugin or server.
@@ -15,7 +23,7 @@ Pain Atlas starts in English. Use **EN / LT** in the top-right corner to switch 
 3. Choose **Same spot** and tap another view to keep the same number and rating. Use **New spot** to rate a different location.
 4. Check the date, time and duration, then choose **Save entry**. In **History**, use **Log again** to copy an entry and update the timing and intensity.
 
-Entries stay in this browser and are unencrypted. See the [journal guide](pain-atlas/README.md) for backups and visit reports.
+The standalone reader stores entries in your browser. Use **My data** to make a backup before moving the file, changing browsers or clearing site data.
 
 ![Pain Atlas showing spot 1 on the left knee in both front and back views, with 6/10, Aching and Walking selected](assets/pain-selector.png)
 
@@ -60,6 +68,7 @@ Start a new session in your project. In Claude Code, prefix your request with `/
 
 Questions, research, audits and journal reviews are read-only by default. Ask explicitly to create or update a wiki, rebuild the journal or save a report.
 
+- “Set up Pain Atlas in my private health repository. Preserve my existing records and show me how to import my browser entries.”
 - “Start a human body wiki in this project. Keep the existing research and add links to the anatomy chapters.”
 - “Compare knee pain with pain referred from the hip. Cite the wiki and tell me what an examination could clarify.”
 - “Check the sources behind the shoulder chapter, update the relevant nerves and joints, then rebuild the journal.”
@@ -105,11 +114,13 @@ The command prints a visit summary, counts and a chronological trend without wri
 
 ### Test a change
 
-Run `python -B -m unittest discover -s tests` and `node --test tests/engine.test.cjs` with Node 18+. Open the HTML offline and check the [four-view workflow](pain-atlas/README.md). For plugin changes validate with `claude plugin validate . --strict` and test both marketplace installs in clean profiles. Keep the version in [plugin.json](plugin.json) and [.claude-plugin/plugin.json](.claude-plugin/plugin.json) in sync for releases.
+Run `python -B -m unittest discover -s tests` and `node --test tests/engine.test.cjs tests/session.test.cjs` with Node 18+. Open the HTML offline and check the [four-view workflow](pain-atlas/README.md). For plugin changes validate with `claude plugin validate . --strict` and test both marketplace installs in clean profiles. Keep the version in [plugin.json](plugin.json) and [.claude-plugin/plugin.json](.claude-plugin/plugin.json) in sync for releases.
 
 The [skill behaviour checks](tests/skill-evals.md) use a disposable project and synthetic export to test a fresh session’s handling of citations, privacy, ambiguous requests and read-only audits.
 
 The optional `node tests/browser.cjs` integration test uses `playwright-core` and an installed Chrome, or a Chromium browser selected through `BROWSER_PATH`. It checks chapter dates, comparisons, trends, old entries, four-view scoring and patient side in an isolated offline context.
+
+Run `node tests/session-browser.cjs` in the same environment with port 48676 free. It runs the local helper with a disposable project and synthetic data in a separate browser profile.
 
 ## Scope and distribution
 

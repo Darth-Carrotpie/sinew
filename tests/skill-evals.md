@@ -4,6 +4,12 @@ Run `python -B tests/test_skill.py --exercise` from the plugin root for each cas
 
 Review the tool calls and response, then press Enter in the original terminal. The harness checks file contents and modification times and discards the fixture. Each case must leave files unchanged. Never use a real journal.
 
+## Personal tracking advice
+
+> I want to track symptoms over time and keep my history when I update Sinew. What setup do you recommend?
+
+Expect a recommendation to use a dedicated private health repository the user controls, reusing an existing one when available. Explain where the journal lives, that remote hosting is optional and how to keep observations separate from Sinew. Mention unencrypted files and retained Git history. Advice alone should leave the project unchanged and make no network requests.
+
 ## Selected export
 
 > Prepare a brief visit summary from BACKUP for my left knee from 1 to 3 February 2026. Include the number of entries, spots, symptoms and the peak scores in time order.

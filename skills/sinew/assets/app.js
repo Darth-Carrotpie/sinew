@@ -27,6 +27,7 @@ function countText(n,unit){
 const paths = {
   crosshair:'M9 3A9 9 0 1 0 15 3A9 9 0 0 0 9 3M12 1V6M12 18V23M1 12H6M18 12H23M12 10V14M10 12H14',
   history:'M3 5v5h5M3 10a9 9 0 1 1 2 8M12 7v5l3 2',
+  chain:'M10 13a5 5 0 0 0 7.5.5l4-4a5 5 0 0 0-7-7L12 5M14 11a5 5 0 0 0-7.5-.5l-4 4a5 5 0 0 0 7 7L12 19',
   book:'M12 6Q8 3 2 5V20Q8 18 12 21Q16 18 22 20V5Q16 3 12 6V21',
   file:'M14 2H5V22H19V7L14 2V7H19M8 11H16M8 15H16M8 18H13',
   data:'M4 5a8 3 0 1 0 16 0a8 3 0 1 0-16 0v7a8 3 0 1 0 16 0V5M4 12V19a8 3 0 1 0 16 0V12',
@@ -87,6 +88,7 @@ const key='pain-atlas-v1';
 let records=[],lastRaw=null,storage='local',dirty=false,editing=null,repeatWhen=null;
 const compact=()=>$('form').classList.contains('compact');
 function boot() {
+  if(JournalSession){storage='repository';return}
   try {
     lastRaw=localStorage.getItem(key);
     if (lastRaw) records=E.decode(lastRaw,nodes);
@@ -99,22 +101,28 @@ function boot() {
   $('count').textContent=records.length;
 }
 let memoryDirty=false;
-function persist(rows) {
+async function persist(rows) {
   const raw=E.encode(rows);
   if (rows.length>20000) throw Error('This journal is full. Back it up before changing entries.');
-  if (storage==='local') {
+  if (JournalSession) {
+    await JournalSession.write(raw);
+  } else if (storage==='local') {
     if (localStorage.getItem(key)!==lastRaw)
       throw Error('Another tab changed this journal. Reload to see its changes before saving.');
     try {localStorage.setItem(key,raw)}
     catch {throw Error('Storage is full or unavailable. Nothing was saved. Export a backup before freeing space.')}
     lastRaw=raw;
   } else memoryDirty=true;
+  replaceRecords(rows);
+}
+function replaceRecords(rows){
   records=rows;
   $('count').textContent=records.length;
   $('count').hidden=!records.length;
+  JournalSession?.render();
 }
 window.addEventListener('beforeunload',event=>{
-  if (dirty || memoryDirty) {event.preventDefault();event.returnValue=''}
+  if (dirty || memoryDirty || JournalSession?.saving()) {event.preventDefault();event.returnValue=''}
 });
 function download(filename,text,mime) {
   const url=URL.createObjectURL(new Blob([text],{type:mime}));
@@ -161,7 +169,7 @@ $('help').onclick=()=>modal(t('When to get help'),
 $('about').onclick=()=>modal(t('About Pain Atlas'),
   '<p>'+t('This journal records observations for a medical visit. A skin location alone cannot identify a nerve or joint. Region names are approximate. Use Same spot to add a front, back or profile mark to one site. Side views show viewing direction. Multiple angles do not measure depth. Check each label and report any new loss of function.')+'</p>'+
   '<p>'+t('The atlas is a targeted review of adult anatomy and clinical guidance. It does not cover every structure or possible cause. This tool is not a validated diagnostic instrument.')+'</p>'+
-  '<h3>'+t('Measures and privacy')+'</h3><p>'+t('Rate the pain felt at the time entered, from no pain to worst possible. Only saved entries appear in trends. Missing dates have no score. Records stay in this browser unless you export or print them. External references open only when selected.')+'</p>'+
+  '<h3>'+t('Measures and privacy')+'</h3><p>'+t('Rate the pain felt at the time entered, from no pain to worst possible. Only saved entries appear in trends. Missing dates have no score.')+' '+(JournalSession?t('The complete journal is stored in this project, including notes.'):t('Records stay in this browser unless you export or print them.'))+'</p>'+
   '<h3>'+t('Chapter review dates')+'</h3><dl class="reviews small">'+Object.values(chapters).map(c=>'<dt>'+esc(term(c.title))+'</dt><dd>'+reviewDate(c)+'</dd>').join('')+'</dl>'+
   '<h3>'+t('Sources')+'</h3><ul class="sources">'+Object.keys(sources).sort((a,b)=>sources[a].title.localeCompare(sources[b].title)).map(k=>'<li>'+citations([k])+'</li>').join('')+'</ul>');
 const palette=['#117f72','#188471','#348968','#61883e','#977a19','#a96813','#b4591d','#b34c2c','#bb4132','#ae3540','#962841'];
@@ -549,8 +557,8 @@ $('editRepeat').onclick=()=>{
 function confirmAction(title,text,label,fn) {
   modal(title,'<p>'+esc(text)+'</p><div class="actions"><button id="no" class="outline">'+t('Cancel')+'</button><button id="yes" class="primary">'+esc(label)+'</button></div><div class="warning" id="confirmError" hidden></div>');
   $('no').onclick=dismiss;
-  $('yes').onclick=()=>{
-    try {fn();dismiss()}
+  $('yes').onclick=async()=>{
+    try {await fn();dismiss()}
     catch(e){$('confirmError').textContent=t(e.message);$('confirmError').hidden=false}
   };
 }
@@ -570,7 +578,7 @@ function entryError(message,id){
   $(id)?.focus({preventScroll:true});
   $('error').scrollIntoView({block:'nearest'});
 }
-$('form').onsubmit=ev=>{
+$('form').onsubmit=async ev=>{
   ev.preventDefault();
   const when=$('date').value+'T'+$('time').value;
   if(!E.timeOK(when)||when>localNow())return entryError('Choose a valid local date and time up to now.','date');
@@ -585,9 +593,9 @@ $('form').onsubmit=ev=>{
       notes:$('notes').value.trim(),impact:$('impact').value.trim(),relief:$('relief').value.trim()},nodes);
     const wasEdit=Boolean(editing);
     if(wasEdit&&!records.some(row=>row.id===editing))throw Error('The original entry no longer exists.');
-    persist([r,...records.filter(row=>row.id!==r.id)]);
+    await persist([r,...records.filter(row=>row.id!==r.id)]);
     loadEntry();clearFilters();changePage('history');
-    notify(storage==='memory'?t('Saved in memory only. Export before closing.'):wasEdit?t('Changes saved'):t('Entry saved on this device'));
+    notify(JournalSession?t('Saved to the repository'):storage==='memory'?t('Saved in memory only. Export before closing.'):wasEdit?t('Changes saved'):t('Entry saved on this device'));
   }catch(e){entryError(e.message,'save')}
 };
 function mini(points) {
@@ -627,6 +635,10 @@ function showHistory() {
   const f=filters();
   const rows=E.select(records,f);
   const root=$('historyBody');
+  if(JournalSession&&!JournalSession.ready()){
+    root.innerHTML='<div class="card empty"><h2>'+t('Connect journal')+'</h2><p>'+t('Connect the repository to see your full history.')+'</p></div>';
+    return;
+  }
   if(f.from && f.to && f.from>f.to) {root.innerHTML='<div class="warning">'+t('Choose the start date before the end date.')+'</div>';return}
   if(!rows.length){
     root.innerHTML='<div class="card empty">'+icon('history')+'<h2>'+(records.length?t('No entries match'):t('No entries yet'))+'</h2><p class="subtle">'+(records.length?t('Try removing a filter.'):t('Saved entries, locations and changes in intensity will appear here.'))+'</p><button class="primary" id="start">'+(records.length?t('Show all entries'):t('Log pain'))+'</button></div>';
@@ -657,8 +669,8 @@ $('historyBody').onclick=ev=>{
   if(!op) return;
   const row=records.find(r=>r.id===ev.target.closest('[data-id]').dataset.id);
   if(op==='delete') {
-    confirmAction(t('Delete the entire entry?'),pretty(row.when)+' · '+t('All {0} spots and notes will be deleted from this browser.',row.spots.length),t('Delete entry'),()=>{
-      persist(records.filter(r=>r.id!==row.id));
+    confirmAction(t('Delete the entire entry?'),pretty(row.when)+' · '+t(JournalSession?'Remove all {0} spots and notes from the repository journal? Earlier Git versions may retain them.':'All {0} spots and notes will be deleted from this browser.',row.spots.length),t('Delete entry'),async()=>{
+      await persist(records.filter(r=>r.id!==row.id));
       if(editing===row.id)loadEntry();
       showHistory();
     });
@@ -738,13 +750,15 @@ document.addEventListener('click',ev=>{
 });
 
 $('backup').onclick=()=>{
-  modal(t('My data'),'<p><b>'+(lang==='lt'?'Išsaugota įrašų – '+records.length:records.length+' saved '+(records.length===1?'entry':'entries'))+'</b> · '+(storage==='memory'?t('Temporary memory'):t('This browser only'))+'</p>'+
-    '<p>'+t('This journal has no account or automatic sync. Moving the HTML file, another browser, private mode or clearing site data can hide or erase entries. Keep a backup before changing devices.')+'</p>'+
+  if(JournalSession && !JournalSession.ready())return JournalSession.open();
+  modal(t('My data'),'<p><b>'+countText(records.length,'entry')+'</b> · '+(JournalSession?t('Repository journal'):storage==='memory'?t('Temporary memory'):t('This browser only'))+'</p>'+
+    '<p>'+t(JournalSession?'The complete journal is stored in this project, including notes.':'This journal has no account or automatic sync. Moving the HTML file, another browser, private mode or clearing site data can hide or erase entries. Keep a backup before changing devices.')+'</p>'+
     '<p>'+t('Entries and exported files are unencrypted. Use a private device and keep backups separate from the shareable tool. A backup includes all notes. For a visit use the report instead.')+'</p>'+
     '<div class="buttonstack"><button id="export" class="primary">'+icon('download')+t('Download JSON backup')+'</button>'+
     '<label>'+t('Restore from a backup')+'<input type="file" id="import" accept=".json,application/json"></label></div>'+
     '<div id="importResult" role="status"></div><button id="erase" class="danger">'+t('Delete all saved entries')+'</button>');
   $('erase').disabled=!records.length;
+  $('erase').hidden=!!JournalSession;
   $('export').disabled=!records.length;
   $('export').onclick=()=>{
     download('pain-atlas-'+localNow().slice(0,10)+'.json',E.encode(records),'application/json');
@@ -761,14 +775,14 @@ $('backup').onclick=()=>{
       const {add,conflicts,same}=E.merge(records,incoming);
       root.innerHTML='<p>'+t('{0} new · {1} identical · {2} edited versions with matching IDs. Existing entries are kept. Conflicts are skipped.',add.length,same,conflicts)+'</p>'+
         (add.length?'<button class="outline" id="merge">'+t('Import {0} new entries',add.length)+'</button>':'');
-      if(add.length)$('merge').onclick=()=>{
-        try{persist([...records,...add]);dismiss();clearFilters();changePage('history');notify(t('Imported {0} entries',add.length))}
+      if(add.length)$('merge').onclick=async()=>{
+        try{await persist([...records,...add]);dismiss();clearFilters();changePage('history');notify(t('Imported {0} entries',add.length))}
         catch(err){root.textContent=t(err.message)}
       };
     } catch {root.textContent=t('Cannot read this backup. Check that it is an unmodified Pain Atlas JSON file under 24 MB. Nothing was imported.')}
   };
-  $('erase').onclick=()=>confirmAction(t('Delete all saved entries?'),t('This removes {0} saved entries from this browser. Download a backup first if you need them.',records.length),t('Delete saved entries'),()=>{
-    persist([]);if(editing)loadEntry();clearFilters();if(page==='history')showHistory();notify(t('Local entries deleted'));
+  if(!JournalSession)$('erase').onclick=()=>confirmAction(t('Delete all saved entries?'),t('This removes {0} saved entries from this browser. Download a backup first if you need them.',records.length),t('Delete saved entries'),async()=>{
+    await persist([]);if(editing)loadEntry();clearFilters();if(page==='history')showHistory();notify(t('Local entries deleted'));
   });
 };
 const viewExplanation=()=>t('Repeated numbers in different views show one reported spot. Side labels refer to the patient and view labels to the viewing angle.');
@@ -832,6 +846,7 @@ function renderLanguage(){
   makeChoices('qualities',E.qualities,v=>toggleItem(selected().qualities,v));
   makeChoices('activities',E.activities,v=>toggleItem(activities,v));
   $('toast').hidden=true;
+  JournalSession?.render();
   if(!$('error').hidden)$('error').textContent=entryErrorText();
   renderHeading();
   renderEntryActions();
@@ -849,3 +864,4 @@ $('language').onclick=event=>{
 boot();
 renderLanguage();
 loadEntry();
+JournalSession?.init();
