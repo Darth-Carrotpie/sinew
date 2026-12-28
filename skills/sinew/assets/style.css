@@ -23,7 +23,7 @@ h3,label,.label{font-weight:620;font-size:14px}
 h4{font-size:16px}
 .wrap{width:min(1190px,93%);margin:auto}
 header{background:white;border-bottom:1px solid var(--line)}
-.top{height:74px;gap:clamp(24px,6vw,96px)}
+.top{height:74px;gap:clamp(24px,6vw,96px);white-space:nowrap}
 .brand{gap:9px;font-size:22px;letter-spacing:-.95px;font-weight:700;white-space:nowrap}
 .brand svg{color:var(--accent);transform:rotate(12deg)}
 nav{gap:22px;height:100%}
@@ -95,6 +95,26 @@ button.danger:hover{background:#fcece5}
 .pinrow .num{margin-left:auto;white-space:nowrap}
 .badge{flex:none;display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 5px;color:white;font-size:12px;font-weight:650;border-radius:50%;background:var(--green)}
 .square{height:34px;width:34px;padding:0}
+#form:not(.compact) #editRepeat,#form:not(.compact) #repeatContext,
+#form.compact #mapMode,.compact #anglebar,.compact .mapbar,.compact #fullDetails{display:none}
+.compact .mapcard{display:grid;grid-template-columns:38% minmax(0,1fr);align-items:center;padding:0 20px 20px;gap:0 16px}
+.compact .maphead,.compact #caution{grid-column:1/-1}
+.compact .maphead{padding:14px 0}
+.compact #map{border:1px solid var(--line);border-radius:12px;padding:10px 5px;flex-wrap:wrap}
+.compact #map .figure{width:49%}
+.compact #map .figure:only-child{width:100%}
+.compact #map .figure svg.body{max-height:232px}
+.compact #map .figure figcaption{font-size:12px;line-height:1.45;margin-bottom:4px;padding:2px 6px}
+.compact #caution{grid-row:3;margin:12px 0 0}
+#form.compact #spots{border:0;padding:0;max-height:310px;overflow:auto}
+.compact .pinrow{padding:5px}
+.compact .pinrow small{font-weight:400;color:#486360}
+.compact .pinrow .selection{align-items:baseline}
+.compact .pinrow:last-child{margin-bottom:0}
+.compact #repeatContext:not(:empty){margin:12px 4px 0;overflow-wrap:anywhere}
+#repeatContext .subtle{display:flex;align-items:center;gap:6px;margin-top:8px}
+#repeatContext .ico{width:15px;height:15px}
+.compact .savebar{margin-top:24px}
 .details{padding:24px 26px 18px}
 .fields{display:grid;gap:12px}
 .when{grid-template-columns:1.17fr 1fr 1.1fr;margin-top:16px}
@@ -114,6 +134,16 @@ textarea{resize:vertical;min-height:80px}
 .chips [aria-pressed=true],.token{background:#e5f5ef;color:#006653;border-color:#70b9a7}
 .token{display:inline-block;margin:2px 4px 2px 0;padding:4px 10px;min-height:0}
 .chips button[aria-pressed=true]{box-shadow:inset 0 0 0 .45px var(--green)}
+#qualities{position:relative;margin-top:5px}
+#qualities button:active{transform:none}
+#qualities [role=tooltip]{position:absolute;z-index:1;pointer-events:none;width:min(240px,100%);background:#173b36;color:white;border-radius:9px;padding:9px 12px;box-shadow:0 3px 12px #163a3120;line-height:1.45;font-weight:400;text-align:left}
+.examples{display:grid;grid-template-columns:auto 1fr;gap:14px 18px;margin:0;font-size:14px}
+.examples dt{font-weight:650;color:var(--ink)}
+.examples dd{margin:0}
+#activities{display:contents}
+#moreActivities{border-style:dashed;color:var(--green)}
+#triggerCondition{display:flex;align-items:center;gap:8px;margin-top:12px;font-weight:500;cursor:pointer}
+#triggerOnly{min-height:0;width:17px;height:17px;margin:0;accent-color:var(--green)}
 details{margin:17px 0}
 summary{padding:9px 0;gap:8px;list-style:none;border-radius:6px;font-size:14px;color:#486360;font-weight:570}
 summary::-webkit-details-marker{display:none}
@@ -222,14 +252,17 @@ li{margin:8px 0}
   #scores{margin-top:8px}#scores button{height:34px}.ends{margin-bottom:10px}details{margin:11px 0}
   .lock{margin-top:8px}.figure svg.body{max-height:435px}
 }
-@media(max-width:1050px){
+@media(max-width:1230px){
   .top{gap:26px}nav{gap:13px}.actions{gap:4px}.wrap{width:95%}
+}
+@media(max-width:1050px){
   #form{grid-template-columns:1fr 1.05fr;gap:14px}.details{padding:17px}
   .when{gap:6px}.when input,.when select{font-size:13px;padding:5px}
   .chips button{padding:6px 10px}.maphead{padding:15px}.mapbar{font-size:13px;padding:12px}
   .mapbar button{font-size:13px}.fields{gap:8px}
+  .compact .mapcard{padding:0 14px 14px;column-gap:12px}
 }
-@media(max-width:1100px){
+@media(max-width:1040px){
   .top{height:auto;flex-wrap:wrap;gap:6px;padding-top:12px}
   .top .actions button{font-size:13px;padding:9px}
   nav{order:3;flex:0 0 100%;height:46px;justify-content:space-around;gap:0}
@@ -254,9 +287,29 @@ li{margin:8px 0}
   #map .profile .direction{font-size:10px;width:auto}
   .compare{padding:14px}.compare .fields{grid-template-columns:1fr}
   .pinrow .square{width:26px}
+  .compact .mapcard{grid-template-columns:34% minmax(0,1fr);padding:0 10px 12px;column-gap:8px}
+  .compact .maphead{padding:6px 3px}
+  .compact #map{padding:6px 2px}
+  .compact #map:not(.single){grid-column:1/-1;flex-wrap:nowrap;align-items:end;margin-bottom:8px}
+  .compact #map:not(.single) .figure{flex:1}
+  .compact #map:not(.single)~.mapSummary{grid-column:1/-1}
+  .compact #map .figure svg.body{max-height:154px}
+  .compact #map .figure figcaption{font-size:10px;line-height:1.2;padding:1px 3px;text-align:center}
+  .compact .pinrow{padding:2px}
+  .compact .pinrow .selection{align-items:center;flex-wrap:wrap}
+  .compact .pinrow .selection>span:nth-child(2){flex:1}
+  .compact #repeatContext:not(:empty){font-size:12px;margin:8px 2px 0}
+  #form.compact #spots{max-height:166px}
+  #form.compact{gap:10px}
+  .compact .details{padding-block:10px}
+  .compact .when{margin-top:8px;row-gap:6px}
+  .compact .divider{margin:12px 0}
+  .compact #scores{margin-top:8px}
+  .compact .ends{margin-bottom:10px}
+  .compact .savebar{margin-top:12px}
   .wrap{width:calc(100% - 24px)}.top{width:calc(100% - 20px)}
   .brand{font-size:19px;gap:4px}.brand svg{width:30px;height:31px}
-  .top .actions{gap:0}.top .actions>button span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .top .actions{gap:0}#backup span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
   #language button{padding-inline:8px}
   :lang(lt) .help{position:static;margin-top:8px}
   :lang(lt) #mapMode{flex:1 1 100%;display:grid;grid-template-columns:repeat(3,1fr)}
@@ -286,6 +339,9 @@ li{margin:8px 0}
   .dhead,.dialogcontent{padding:14px}
   .story .actions button{font-size:13px;padding:8px}
   .body .pin text{font-weight:700}
+}
+@media(max-width:440px){
+  #report span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 }
 @media(max-width:355px){.help{position:static;margin-top:9px}.seg button{padding-inline:7px}.brand{font-size:17px}nav .ico{display:none}
   .top .actions>button{padding:8px 6px}#language button{padding-inline:6px}.top .actions{gap:0}

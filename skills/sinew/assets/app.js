@@ -8,9 +8,9 @@ const languageKey='pain-atlas-language';
 let lang='en';
 try {if(localStorage.getItem(languageKey)==='lt')lang='lt'} catch {/* Memory-only session. */}
 const locale=()=>lang==='lt'?'lt-LT':'en-GB';
-const term=text=>lang==='lt'?(data.atlasLt[text]??text):text;
+const term=text=>lang==='lt' && Object.hasOwn(data.atlasLt,text)?data.atlasLt[text]:text;
 function t(text,...args){
-  const message=lang==='lt'?(data.lt[text]??text):text;
+  const message=lang==='lt' && Object.hasOwn(data.lt,text)?data.lt[text]:text;
   return args.length?message.replace(/\{(\d+)\}/g,(_,i)=>args[i]):message;
 }
 const camera=view=>t(E.camera(view));
@@ -47,8 +47,8 @@ const template=[];
 for(const el of document.querySelectorAll('title, header *, main *')){
   for(const node of el.childNodes){
     if(node.nodeType!==Node.TEXT_NODE || !node.data.trim())continue;
-    const original=node.data;
-    template.push(()=>{node.data=original.replace(original.trim(),()=>t(original.trim()))});
+    const original=node.data, text=original.trim();
+    if(Object.hasOwn(data.lt,text))template.push(()=>{node.data=original.replace(text,()=>t(text))});
   }
   for(const attr of ['title','placeholder','aria-label']){
     const original=el.getAttribute(attr);
@@ -59,7 +59,7 @@ const esc = value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;',
 const cap = s=>s[0].toUpperCase()+s.slice(1);
 const options = rows=>rows.map(v=>'<option value="'+esc(v)+'">'+esc(t(v))+'</option>').join('');
 const regionOptions = view=>regions.filter(n=>!view||E.landmark(n,view)).map(n=>'<option value="'+n.id+'">'+esc(term(n.name))+'</option>').join('');
-const citations = list=>list.map(key=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(sources[key].url)+'">'+esc(sources[key].title)+'</a>').join(' · ');
+const citations = list=>list.map(key=>'<a lang="en" target="_blank" rel="noopener noreferrer" href="'+esc(sources[key].url)+'">'+esc(sources[key].title)+'</a>').join(' · ');
 const refs = list=>[...new Set(list)].map(key=>'<button type="button" data-node="'+key+'">'+esc(term(nodes[key].name))+'</button>').join('');
 const localNow = ()=>{const t=new Date();return new Date(+t-t.getTimezoneOffset()*60000).toISOString().slice(0,16)};
 const pretty = s=>new Intl.DateTimeFormat(locale(),{year:'numeric',month:'short',day:'numeric',timeZone:'UTC'}).format(new Date(s.slice(0,10)+'T00:00Z'))+' · '+s.slice(11);
@@ -84,7 +84,8 @@ function modal(title,html,wide=false) {
 const dismiss=()=>$('dialog').close();
 $('dialog').addEventListener('close',()=>{$('print').replaceChildren();$('dialogBody').replaceChildren()});
 const key='pain-atlas-v1';
-let records=[],lastRaw=null,storage='local',dirty=false,editing=null;
+let records=[],lastRaw=null,storage='local',dirty=false,editing=null,repeatWhen=null;
+const compact=()=>$('form').classList.contains('compact');
 function boot() {
   try {
     lastRaw=localStorage.getItem(key);
@@ -100,12 +101,12 @@ function boot() {
 let memoryDirty=false;
 function persist(rows) {
   const raw=E.encode(rows);
-  if (rows.length>20000) throw Error(t('This journal is full. Back it up before changing entries.'));
+  if (rows.length>20000) throw Error('This journal is full. Back it up before changing entries.');
   if (storage==='local') {
     if (localStorage.getItem(key)!==lastRaw)
-      throw Error(t('Another tab changed this journal. Reload to see its changes before saving.'));
+      throw Error('Another tab changed this journal. Reload to see its changes before saving.');
     try {localStorage.setItem(key,raw)}
-    catch {throw Error(t('Storage is full or unavailable. Nothing was saved. Export a backup before freeing space.'))}
+    catch {throw Error('Storage is full or unavailable. Nothing was saved. Export a backup before freeing space.')}
     lastRaw=raw;
   } else memoryDirty=true;
   records=rows;
@@ -143,6 +144,11 @@ function changePage(to) {
   window.scrollTo(0,0);
 }
 function renderHeading(){
+  if(page==='entry' && repeatWhen){
+    $('title').textContent=t('Log again');
+    $('subtitle').textContent=t('New entry based on {0}. The original stays in History.',pretty(repeatWhen));
+    return;
+  }
   $('title').textContent=t(page==='entry' && editing?'Edit pain entry':pageInfo[page][0]);
   $('subtitle').textContent=t(pageInfo[page][1]);
 }
@@ -188,7 +194,7 @@ function figure(view,points,active=-1,small=false) {
     placed.push({x,y});
     const lead=x===mark.x&&y===mark.y?'':'<g pointer-events="none" fill="'+color+'" stroke="'+color+'"><path stroke-width="3" d="M'+mark.x+' '+mark.y+'L'+x+' '+y+'"/><circle cx="'+mark.x+'" cy="'+mark.y+'" r="5"/></g>';
     const through=!small && (linking || (profile && spot.side.toLowerCase()!==view));
-    return lead+'<g '+(small?'':'data-pin="'+i+'" ')+'class="pin'+(through?' through':'')+'" transform="translate('+x+' '+y+')">'+
+    return lead+'<g '+(active<0?'':'data-pin="'+i+'" ')+'class="pin'+(through?' through':'')+'" transform="translate('+x+' '+y+')">'+
       '<circle r="'+(r+(i===active?11:6))+'" fill="'+color+'" opacity=".22"/><circle r="'+r+'" fill="'+color+'" stroke="#fff" stroke-width="'+(small?5:3)+'"/>'+
       '<text font-size="'+(r*1.14)+'" font-weight="650" fill="white" text-anchor="middle" y="'+(r*.4)+'">'+(i+1)+'</text></g>';
   }).join('');
@@ -214,12 +220,10 @@ function figure(view,points,active=-1,small=false) {
 let spots=[],pending={score:null,qualities:[],detail:''},active=-1,mode='both',activities=[];
 const selected=()=>spots[active]||pending;
 let linking=false;
-const viewsShown=()=>mode==='all'?E.views:mode==='both'?['front','back']:[mode];
+const markedAngles=points=>E.views.filter(v=>points.some(p=>p.marks.some(m=>m.view===v)));
+const viewsShown=()=>compact()?markedAngles(spots):mode==='all'?E.views:mode==='both'?['front','back']:[mode];
 function mapMode(value) {
   mode=value;
-  $('map').classList.toggle('single',E.views.includes(mode));
-  $('map').classList.toggle('allangles',mode==='all');
-  for(const btn of $('mapMode').children) btn.setAttribute('aria-pressed',String(btn.dataset.view===value));
   renderMap();
 }
 function renderAngles(){
@@ -237,7 +241,7 @@ function renderAngles(){
   $('markedViews').innerHTML=E.views.map(v=>{
     const checked=p.marks.some(m=>m.view===v);
     if(!linking && !checked) return '';
-    return '<span class="'+(checked?'mapped':'')+'"><button type="button" data-focus-view="'+v+'" aria-label="'+t(checked?t('View {0} for spot {1}'):t('Mark {0} for spot {1}'),camera(v),active+1)+'">'+icon(checked?'check':'plus')+camera(v)+'</button>'+
+    return '<span class="'+(checked?'mapped':'')+'"><button type="button" data-focus-view="'+v+'" aria-label="'+t(checked?'View {0} for spot {1}':'Mark {0} for spot {1}',camera(v),active+1)+'">'+icon(checked?'check':'plus')+camera(v)+'</button>'+
       (checked&&p.marks.length>1?'<button type="button" data-drop-view="'+v+'" aria-label="'+t('Remove {0} mark from spot {1}',camera(v),active+1)+'">'+icon('close')+'</button>':'')+'</span>';
   }).join('');
 }
@@ -246,7 +250,10 @@ $('samePoint').onclick=()=>{
   linking=true;
   const p=spots[active];
   const next=E.views.find(v=>!p.marks.some(m=>m.view===v));
-  if(next && viewsShown().every(v=>p.marks.some(m=>m.view===v))) mapMode(next);
+  if(next && viewsShown().every(v=>p.marks.some(m=>m.view===v))){
+    // Keep the first pin visible when adding the opposite frontal view.
+    mapMode(!E.profile(next) && !E.profile(mode)?'both':next);
+  }
   else renderMap();
 };
 $('markedViews').onclick=e=>{
@@ -260,13 +267,27 @@ $('markedViews').onclick=e=>{
   }
 };
 function renderMap() {
-  renderAngles();
-  $('map').innerHTML=viewsShown().map(v=>figure(v,spots,active)).join('');
+  const quick=compact(),views=viewsShown();
+  $('mapTitle').textContent=t(quick?'Copied details':'Body map');
+  $('map').setAttribute('aria-label',t(quick?'Marked spots':'Select a location on the body or use Add by name'));
+  $('map').classList.toggle('single',views.length===1);
+  $('map').classList.toggle('allangles',views.length>2);
+  for(const btn of $('mapMode').children) btn.setAttribute('aria-pressed',String(btn.dataset.view===mode));
+  if(!quick)renderAngles();
+  $('map').innerHTML=views.map(v=>figure(v,spots,active,quick)).join('');
   $('spots').innerHTML=spots.map((p,i)=>'<div class="pinrow '+(i===active?'chosen':'')+'">'+
-    '<button type="button" class="selection" data-pin="'+i+'" aria-pressed="'+(i===active)+'"><span class="badge">'+(i+1)+'</span><span>'+esc(locationText(p))+(p.detail?'<br><small>'+esc(p.detail)+'</small>':'')+'</span><span class="num">'+(p.score===null?t('Rate'):p.score+'/10')+'</span></button>'+
-    '<button type="button" class="square" title="'+t('Change location or add detail')+'" aria-label="'+t('Change spot {0}',i+1)+'" data-spot-edit="'+i+'">'+icon('edit')+'</button>'+
-    '<button type="button" class="square danger" aria-label="'+t('Remove spot {0}',i+1)+'" data-remove="'+i+'">'+icon('close')+'</button></div>').join('');
-  $('connections').innerHTML=related(spots);
+    '<button type="button" class="selection" data-pin="'+i+'" aria-pressed="'+(i===active)+'"><span class="badge" style="background:'+(palette[p.score]||'var(--green)')+'">'+(i+1)+'</span><span>'+
+    esc(quick?label(p):locationText(p))+(p.detail?'<br><small>'+esc(p.detail)+'</small>':'')+
+    (quick&&p.qualities.length?'<br><small>'+esc(p.qualities.map(q=>t(q)).join(', '))+'</small>':'')+
+    '</span><span class="num">'+(p.score===null?t('Rate'):p.score+'/10')+'</span></button>'+
+    (quick?'':'<button type="button" class="square" title="'+t('Change location or add detail')+'" aria-label="'+t('Change spot {0}',i+1)+'" data-spot-edit="'+i+'">'+icon('edit')+'</button>'+
+      '<button type="button" class="square danger" aria-label="'+t('Remove spot {0}',i+1)+'" data-remove="'+i+'">'+icon('close')+'</button>')+'</div>').join('');
+  $('connections').innerHTML=quick?'':related(spots);
+  if(quick){
+    const copied=['notes','impact','relief'].filter(id=>$(id).value).map(id=>t(cap(id)));
+    $('repeatContext').innerHTML=esc(triggerText(activities,$('triggerOnly').checked))+
+      (copied.length?'<div class="subtle">'+icon('note')+esc(copied.join(' · '))+'</div>':'');
+  }
   const cautions=[];
   if (spots.some(p=>p.region==='saddle')) cautions.push(t('New saddle numbness or bladder changes with back or leg symptoms need emergency care.'));
   if (spots.some(p=>p.region==='chest')) cautions.push(t('Call emergency services for chest pressure, spreading chest pain or breathlessness.'));
@@ -285,7 +306,7 @@ function related(points) {
 }
 function choose(i) {
   active=i;
-  if (spots[i] && !spots[i].marks.some(m=>viewsShown().includes(m.view))) mapMode(spots[i].marks[0].view);
+  if (spots[i] && !spots[i].marks.some(m=>viewsShown().includes(m.view))) mode=spots[i].marks[0].view;
   refresh();
 }
 function addPoint(spot) {
@@ -389,8 +410,13 @@ $('byName').onclick=()=>spotDialog(-1);
 $('form').addEventListener('click',ev=>{
   const target=ev.target.closest('[data-pin],[data-remove],[data-spot-edit]');
   if (!target) return;
-  if(target.hasAttribute('data-pin')) choose(+target.dataset.pin);
-  else if(target.hasAttribute('data-remove')){
+  if(target.hasAttribute('data-pin')){
+    choose(+target.dataset.pin);
+    if(compact()){
+      $('spots').querySelector('.chosen').scrollIntoView({block:'nearest'});
+      $('scores').children[selected().score].focus();
+    }
+  } else if(target.hasAttribute('data-remove')){
     const i=+target.dataset.remove;
     linking=false;spots.splice(i,1);changed();choose(Math.min(i,spots.length-1));
   } else spotDialog(+target.dataset.spotEdit);
@@ -409,7 +435,54 @@ function refresh(){
   $('activeSpot').textContent=spots.length?'#'+(active+1)+' · '+label(selected()):t('Per spot');
   Array.from($('scores').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(selected().score===i)));
   Array.from($('qualities').children).forEach(b=>b.setAttribute('aria-pressed',String(selected().qualities.includes(b.value))));
-  Array.from($('activities').children).forEach(b=>b.setAttribute('aria-pressed',String(activities.includes(b.value))));
+  renderActivities();
+}
+function renderActivities(){
+  const more=$('moreActivities'),expanded=more.getAttribute('aria-expanded')==='true';
+  more.textContent=t(expanded?'Show fewer':'More options');
+  for(const b of $('activities').children){
+    const pressed=activities.includes(b.value);
+    b.setAttribute('aria-pressed',String(pressed));
+    b.hidden=!expanded && !pressed && E.extraActivities.includes(b.value);
+  }
+  $('triggerCondition').hidden=!activities.length;
+  if(!activities.length)$('triggerOnly').checked=false;
+}
+$('moreActivities').onclick=()=>{
+  const more=$('moreActivities');
+  more.setAttribute('aria-expanded',String(more.getAttribute('aria-expanded')!=='true'));
+  renderActivities();
+};
+$('examples').onclick=()=>modal(t('How did it feel?'),'<dl class="examples">'+
+  E.qualities.map(q=>'<dt>'+esc(t(q))+'</dt><dd>'+esc(t(E.qualityExamples[q]))+'</dd>').join('')+'</dl>');
+function hideQualityTip(){
+  const tip=$('qualities').querySelector('[role=tooltip]:not([hidden])');
+  if(tip)tip.hidden=true;
+}
+window.addEventListener('resize',hideQualityTip);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hideQualityTip()});
+function addQualityTip(button,index){
+  const tip=document.createElement('span');
+  tip.id='qualityTip'+index;
+  tip.setAttribute('role','tooltip');
+  tip.textContent=t(E.qualityExamples[button.value]);
+  tip.hidden=true;
+  button.setAttribute('aria-label',button.textContent);
+  button.setAttribute('aria-describedby',tip.id);
+  button.append(tip);
+  function show(){
+    const group=$('qualities');
+    hideQualityTip();
+    tip.hidden=false;
+    const x=button.offsetLeft+(button.offsetWidth-tip.offsetWidth)/2;
+    tip.style.left=Math.max(0,Math.min(x,group.clientWidth-tip.offsetWidth))+'px';
+    const above=button.getBoundingClientRect().top>tip.offsetHeight+8;
+    tip.style.top=button.offsetTop+(above?-tip.offsetHeight-8:button.offsetHeight+8)+'px';
+  }
+  button.onfocus=show;
+  button.onpointerenter=e=>{if(e.pointerType!=='touch')show()};
+  button.onpointerleave=e=>{if(e.pointerType!=='touch')tip.hidden=true};
+  button.onblur=()=>tip.hidden=true;
 }
 function makeChoices(id,items,apply) {
   $(id).replaceChildren();
@@ -422,14 +495,14 @@ function makeChoices(id,items,apply) {
       b.setAttribute('aria-label',t('{0} out of 10',v));
       b.style.setProperty('--tone',palette[i]);
       b.style.setProperty('--tint',palette[i]+'21');
-    }
+    }else if(id==='qualities')addQualityTip(b,i);
     b.onclick=()=>{apply(v);changed();refresh()};
     $(id).append(b);
   });
 }
 function renderEntryActions(){
   $('save').querySelector('span').textContent=t(editing?'Save changes':'Save entry');
-  $('reset').textContent=t(editing?'Cancel':'Clear');
+  $('reset').textContent=t(editing||repeatWhen?'Cancel':'Clear');
 }
 
 function setTime(v=localNow()){
@@ -438,26 +511,41 @@ function setTime(v=localNow()){
   $('date').max=localNow().slice(0,10);
   $('time').value=hm;
 }
+function setDuration(value){
+  const choices=E.durations.includes(value)?E.durations:[...E.durations,value];
+  $('duration').innerHTML=options(choices);
+  $('duration').value=value;
+}
 $('now').onclick=()=>{setTime();changed()};
 $('form').addEventListener('input',changed);
 function loadEntry(r=null,again=false){
+  hideQualityTip();
   editing=again?null:r?.id||null;
+  repeatWhen=again?r.when:null;
+  $('form').classList.toggle('compact',again);
   spots=r?structuredClone(r.spots):[];
-  if (again) spots.forEach(p=>{p.score=null;p.qualities=[]});
   pending={score:null,qualities:[],detail:''};
-  activities=again?[]:[...(r?.activities||[])];
-  setTime(!again?r?.when:undefined);
-  $('duration').value=editing?r.duration:E.durations[0];
-  for (const id of ['impact','relief','notes']) $(id).value=editing?r[id]:'';
-  $('more').open=Boolean(editing&&(r.notes||r.impact||r.relief));
+  activities=[...(r?.activities||[])];
+  $('triggerOnly').checked=Boolean(r?.triggerOnly);
+  $('moreActivities').setAttribute('aria-expanded','false');
+  setTime(again?undefined:r?.when);
+  setDuration(r?.duration||E.durations[0]);
+  for (const id of ['impact','relief','notes']) $(id).value=r?.[id]||'';
+  $('more').open=Boolean(r&&(r.notes||r.impact||r.relief));
   renderEntryActions();
   $('error').hidden=true;
   linking=false;
   active=spots.length?0:-1;
-  mode='both';
-  mapMode('both');refresh();
-  dirty=again;
+  const views=markedAngles(spots);
+  mode=views.length===1?views[0]:views.some(E.profile)?'all':'both';
+  refresh();
+  dirty=false;
 }
+$('editRepeat').onclick=()=>{
+  $('form').classList.remove('compact');
+  refresh();
+  $('mapMode').querySelector('[aria-pressed=true]').focus({preventScroll:true});
+};
 function confirmAction(title,text,label,fn) {
   modal(title,'<p>'+esc(text)+'</p><div class="actions"><button id="no" class="outline">'+t('Cancel')+'</button><button id="yes" class="primary">'+esc(label)+'</button></div><div class="warning" id="confirmError" hidden></div>');
   $('no').onclick=dismiss;
@@ -471,11 +559,13 @@ function afterDiscard(fn){
   confirmAction(t('Discard unsaved changes?'),t('The current draft will be cleared. Saved records are unchanged.'),t('Discard draft'),fn);
 }
 $('reset').onclick=()=>afterDiscard(()=>{
-  const to=editing?'history':'entry';
+  const to=editing||repeatWhen?'history':'entry';
   loadEntry();changePage(to);
 });
-function entryError(msg,id){
-  $('error').textContent=msg;
+let entryErrorText;
+function entryError(message,id){
+  entryErrorText=typeof message==='function'?message:()=>t(message);
+  $('error').textContent=entryErrorText();
   $('error').hidden=false;
   $(id)?.focus({preventScroll:true});
   $('error').scrollIntoView({block:'nearest'});
@@ -483,34 +573,36 @@ function entryError(msg,id){
 $('form').onsubmit=ev=>{
   ev.preventDefault();
   const when=$('date').value+'T'+$('time').value;
-  if(!E.timeOK(when)||when>localNow())return entryError(t('Choose a valid local date and time up to now.'),'date');
-  if(!spots.length) return entryError(t('Mark a location on the body or use Add by name.'),'byName');
+  if(!E.timeOK(when)||when>localNow())return entryError('Choose a valid local date and time up to now.','date');
+  if(!spots.length) return entryError('Mark a location on the body or use Add by name.','byName');
   const unrated=spots.findIndex(p=>p.score===null);
   if (unrated!==-1) {
     choose(unrated);
-    return entryError(t('Choose a pain intensity for spot {0} ({1}).',unrated+1,label(spots[unrated])),'scores');
+    return entryError(()=>t('Choose a pain intensity for spot {0} ({1}).',unrated+1,label(spots[unrated])),'scores');
   }
   try{
-    const r=E.validate({id:editing||uniqueId(),when,spots,duration:$('duration').value,activities,
+    const r=E.validate({id:editing||uniqueId(),when,spots,duration:$('duration').value,activities,triggerOnly:$('triggerOnly').checked,
       notes:$('notes').value.trim(),impact:$('impact').value.trim(),relief:$('relief').value.trim()},nodes);
     const wasEdit=Boolean(editing);
-    if(wasEdit&&!records.some(row=>row.id===editing))throw Error(t('The original entry no longer exists.'));
+    if(wasEdit&&!records.some(row=>row.id===editing))throw Error('The original entry no longer exists.');
     persist([r,...records.filter(row=>row.id!==r.id)]);
     loadEntry();clearFilters();changePage('history');
     notify(storage==='memory'?t('Saved in memory only. Export before closing.'):wasEdit?t('Changes saved'):t('Entry saved on this device'));
-  }catch(e){entryError(t(e.message),'save')}
+  }catch(e){entryError(e.message,'save')}
 };
 function mini(points) {
-  const views=E.views.filter(v=>points.some(p=>p.marks.some(m=>m.view===v)));
-  return '<div class="minimap">'+views.map(v=>figure(v,points,-1,true)).join('')+'</div>';
+  return '<div class="minimap">'+markedAngles(points).map(v=>figure(v,points,-1,true)).join('')+'</div>';
 }
 const filters=()=>({from:$('from').value,to:$('to').value,region:$('area').value,side:$('laterality').value});
 function clearFilters(){for(const id of ['from','to','area','laterality']) $(id).value=''}
 
 for (const id of ['from','to','area','laterality']) $(id).onchange=showHistory;
 $('clearFilters').onclick=()=>{clearFilters();showHistory()};
+function triggerText(items,only){
+  return items.map(v=>t(v)).concat(only?[t('Pain occurs only then')]:[]).join(' · ');
+}
 function entryContext(r){
-  return [r.duration==='Unknown'?'Duration unknown':r.duration,...r.activities].map(v=>t(v)).join(' · ');
+  return [t(r.duration==='Unknown'?'Duration unknown':r.duration),triggerText(r.activities,r.triggerOnly)].filter(Boolean).join(' · ');
 }
 function rowHTML(r,showNotes=true,showLinks=false) {
   const detail=r.spots.map((p,i)=>'<div class="spotline"><span class="badge" style="background:'+palette[p.score]+'">'+(i+1)+'</span><div><strong>'+esc(locationText(p))+' · '+p.score+'/10</strong>'+
@@ -553,7 +645,7 @@ function showHistory() {
     '<div class="sparkstats small"><span>'+countText(days,'day')+'</span><span>'+t('Latest peak')+' <b>'+E.peak(rows[0])+'/10</b></span></div>'+graph(rows)+
     '<p class="small subtle">'+t('Highest matching spot rating per entry, up to 20 recent entries in order. Unlogged days are unknown.')+'</p></div>'+
     '<div class="card"><h2>'+t('Locations by entry')+'</h2>'+tally.slice(0,5).map(([v,n])=>'<div class="bar"><div class="row"><span>'+esc(v)+'</span><b>'+n+'</b></div><div><b style="width:'+100*n/rows.length+'%"></b></div></div>').join('')+
-    (activities.length?'<p class="small subtle">'+t('Activities recorded')+' · '+activities.slice(0,4).map(([v,n])=>esc(t(v))+' ('+n+')').join(', ')+'</p>':'')+repeated+'</div></div>'+
+    (activities.length?'<p class="small subtle">'+t('Movements and activities')+' · '+activities.slice(0,4).map(([v,n])=>esc(t(v))+' ('+n+')').join(', ')+'</p>':'')+repeated+'</div></div>'+
     (f.region||f.side?'<p class="warning">'+t('Only matching spots are shown. Notes, actions and edits apply to the full entry.')+'</p>':'')+
     rows.map(r=>'<article class="card story" data-id="'+r.id+'">'+rowHTML(r,true,true)+
       '<div class="chips">'+refs(r.spots.map(p=>p.region))+'</div>'+
@@ -583,7 +675,7 @@ function compareRegions(){
   const matches=(r,id)=>r.spots.some(p=>p.region===id);
   const both=records.filter(r=>ids.every(id=>matches(r,id))).length;
   const shared=E.common(nodes,ids);
-  root.innerHTML='<p class="small subtle">' +t('All saved entries, either side')+' · '+
+  root.innerHTML='<p class="small subtle">'+t('All saved entries, either side')+' · '+
     ids.map(id=>esc(term(nodes[id].name))+' '+records.filter(r=>matches(r,id)).length).join(' · ')+' · '+t('Together')+' '+both+'</p>'+
     (shared.length ? shared.map(id=>'<button class="itemlink" data-node="'+id+'">'+esc(term(nodes[id].name))+' <small>'+esc(t(nodes[id].type))+'</small></button><div class="small">'+esc(term(nodes[id].summary))+'</div>').join('') :
       '<p>'+t('No shared reference in this edition. This cannot exclude a connection.')+'</p>')+
@@ -593,16 +685,20 @@ function compareRegions(){
 let current='mapmethod', trail=[];
 const normalized=s=>s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'');
 // Search either language, including after switching with an active query.
-const searchIndex=new Map(names.map(n=>{
-  const terms=[n.name,n.summary,...(n.aliases||[])];
-  return [n,normalized([n.id,...terms,...terms.map(s=>data.atlasLt[s])].join(' '))];
-}));
+const searchIndex=names.map(node=>{
+  const terms=[node.summary,...(node.aliases||[])];
+  const titles=[node.id,node.name,data.atlasLt[node.name]].filter(Boolean).map(normalized);
+  const text=[...titles,...terms,...terms.map(s=>data.atlasLt[s])].filter(Boolean).map(normalized).join(' ');
+  return {node,titles,text};
+});
 function matches() {
-  const cat=$('category').value, q=$('search').value.toLowerCase().trim().split(/\s+/).map(normalized);
-  const hits=names.filter(n=>(!cat||cat===n.type)&&q.every(w=>searchIndex.get(n).includes(w)));
-  const rank=n=>q.every(w=>normalized(term(n.name)+' '+n.name+' '+n.id+' '+(data.atlasLt[n.name]||'')).includes(w))?0:1;
-  hits.sort((a,b)=>rank(a)-rank(b)||term(a.name).localeCompare(term(b.name),locale()));
-  return hits;
+  const cat=$('category').value, q=$('search').value.trim().split(/\s+/).map(normalized);
+  const exact=q.join('');
+  const hits=searchIndex.filter(({node,text})=>(!cat||cat===node.type)&&q.every(w=>text.includes(w)));
+  const rank=({titles})=>titles.includes(exact)?0:titles.some(s=>q.every(w=>s.includes(w)))?1:2;
+  const collator=new Intl.Collator(locale());
+  hits.sort((a,b)=>rank(a)-rank(b)||collator.compare(term(a.node.name),term(b.node.name)));
+  return hits.map(hit=>hit.node);
 }
 function renderAtlas(query=false) {
   const hits=matches();
@@ -727,7 +823,7 @@ function renderLanguage(){
     if(value)select.value=value;
   }
   const first=label=>'<option value="">'+t(label)+'</option>';
-  fill('duration',options(E.durations));
+  setDuration($('duration').value||E.durations[0]);
   fill('area',first('All locations')+regionOptions());
   fill('laterality',first('All sides')+options(E.sides));
   for(const id of ['regionOne','regionTwo'])fill(id,first('Choose a region')+regionOptions());
@@ -736,7 +832,7 @@ function renderLanguage(){
   makeChoices('qualities',E.qualities,v=>toggleItem(selected().qualities,v));
   makeChoices('activities',E.activities,v=>toggleItem(activities,v));
   $('toast').hidden=true;
-  $('error').hidden=true;
+  if(!$('error').hidden)$('error').textContent=entryErrorText();
   renderHeading();
   renderEntryActions();
   refresh();

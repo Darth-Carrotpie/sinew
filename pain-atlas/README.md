@@ -4,19 +4,27 @@
 
 Download `index.html` and open the saved file in a current browser. No sign-in, server or installation is required. For urgent symptoms, check **When to get help** and seek care without waiting to finish the form.
 
+English (**EN**) is the default. Choose **LT** in the top-right corner for Lithuanian. The interface, anatomy articles and visit reports switch languages together. You can search in either language, including without Lithuanian accents. Your notes and the original source titles stay as written. The browser stores your preference separately from the journal.
+
 ## Mark a spot from several angles
 
 1. Choose **Front**, **Back**, **Left** or **Right** and tap the location. The side is the patient's own. **Pair** shows front and back. **All 4** shows every angle. **Add by name** places an approximate mark without a pointer.
-2. Check the suggested region. The pencil lets you correct it and describe the exact location. Rate the pain for this numbered spot from 0 to 10 and add sensations.
+2. Check the suggested region. The pencil lets you correct it and describe the exact location. Rate the pain for this numbered spot from 0 to 10 and add sensations. Hover over a sensation or focus it with the keyboard for a comparison. **Examples** shows them all without changing your selections.
 3. Choose **Same spot**. Switch views and tap to place the same number in another projection. The guide shows the height of the first mark. In a side view, choose where the spot lies from front to back. The patient’s side and rating stay fixed. For example, a left knee remains a left knee when viewed from the right.
 4. Tap again in a marked view to reposition that projection. Use the × beside a view name to remove one projection. The × on the numbered spot removes all its projections. With **Add view by name**, choose an angle for an approximate mark and refine it on the map.
-5. Choose **New spot** for a separate site or different pain rating. Select a numbered row to work on that site again. Add date, local time, activity, duration and any impact, sequence of symptoms or relief. Use **Save entry**.
+5. Choose **New spot** for a separate site or different pain rating. Select a numbered row to work on that site again.
+6. Choose any movement or position that brought on the pain. Its direction is independent of the side you marked. Use **Pain occurs only then** if the pain occurs exclusively in the selected situation. **More options** includes other movements and activities. These choices apply to the whole entry.
+7. Check the date and local time. Choose the closest duration, from **Under 1 min** to **Over 5 years**, or select **Ongoing** or **Unknown**. You can describe the exact duration, order of symptoms, impact or relief in the notes. Choose **Save entry**.
 
 The four angles are separate observations. The journal cannot infer tissue depth, calculate a 3D position or identify which structure caused pain. Mark only angles that help communicate the experience.
 
 ## History and visit report
 
-Use **Edit** to correct an episode. **Log again** copies all the marked views and asks for fresh ratings. The graph shows the peak matching rating in each of the latest 20 matching entries. Equal spacing represents entries. Days without entries are unknown. Counts reflect distinct recorded episodes. A zero is an explicit observation.
+In **History**, **Edit** corrects the saved episode. **Log again** starts a separate entry at the current local date and time. The compact form shows the saved pins on their original views. Select a pin or numbered row to change its rating. The previous ratings and duration are prefilled.
+
+The copy includes sensations, movements, exact locations, notes, impact and relief. Choose **Edit** in the compact form to review or change any of them. Changes to time, duration and ratings carry over to the full form. **Save entry** keeps the original and adds the copy to History.
+
+The graph shows the peak matching rating in each of the latest 20 matching entries. Equal spacing represents entries. Days without entries are unknown. Counts reflect distinct recorded episodes. A zero is an explicit observation.
 
 Use **History** filters for dates, location and side before selecting **Visit report**. From other tabs the report includes all saved entries. The preview groups all angles under one numbered site and score. Exact-location text, impact, relief and notes are off by default. Turning them on can expose notes for the entire episode, including other sites. Review the content before using **Print / Save PDF** for maps or **Save text** for a message. The app sends nothing.
 
@@ -47,4 +55,6 @@ Browser storage and exports are **unencrypted**. Work on a private device and ke
 
 Use **My data → Download JSON backup** before changing devices or replacing a file. Restore a backup through **My data**. Review the preview before importing. New IDs are added. Matching IDs are skipped, with conflicts counted separately. Original single-view records and backups remain readable. The next save writes version 2 with a list of marks per spot. Keep an original backup if you still use the older app.
 
-The local storage key remains `pain-atlas-v1` for continuity. A backup uses `pain-atlas/2` and contains an array of episodes. Each episode has an ID, local time without timezone, duration, activities, notes, impact, relief and up to 40 spots. Each spot has one region, one patient side, one rating, qualities, optional detail and one to four unique marks. Each mark records a view and coordinates in drawing units. The x axis is positive toward the viewer’s right and y increases from the crown. Never commit a personal backup or report.
+Older entries keep their original duration range until you choose another one. Earlier versions of Pain Atlas may not recognize the new ranges, movements or sensations.
+
+The local storage key remains `pain-atlas-v1` for continuity. A backup uses `pain-atlas/2` and contains an array of episodes. Each episode has an ID, local time without timezone, duration, activities, notes, impact, relief and up to 40 spots. The `activities` list includes movements and positions. The optional `triggerOnly` flag records **Pain occurs only then**. Each spot has one region, one patient side, one rating, qualities, optional detail and one to four unique marks. Each mark records a view and coordinates in drawing units. The x axis is positive toward the viewer’s right and y increases from the crown. Never commit a personal backup or report.

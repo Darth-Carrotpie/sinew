@@ -38,3 +38,5 @@ python -X utf8 skills/sinew/scripts/atlas.py --project PROJECT check
 ```
 
 Review the diff, open the rebuilt journal in a clean browser profile and follow the affected entry’s links. Report the pages changed, evidence added, limits and anything unresolved. A successful build establishes consistency between pages and HTML. Clinical review is a separate task.
+
+Pain Atlas uses English by default. Keep Lithuanian translations of chapter titles, entry names, search terms, summaries and safety guidance in `assets/atlas.lt.json` under the skill directory. Each key matches the exact English text. An edited passage appears in English until its translation is updated. Interface strings live in `assets/ui.lt.json`. Preserve numbered placeholders and keep saved values independent of display language.

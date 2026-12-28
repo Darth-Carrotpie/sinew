@@ -8,10 +8,12 @@ Sinew helps a person trace what connects two parts of the body and what a clinic
 
 Open [pain-atlas/index.html](pain-atlas/index.html) in your browser. If you’re on GitHub, download the file first. Pain Atlas works offline without a plugin or server.
 
+Pain Atlas starts in English. Use **EN / LT** in the top-right corner to switch to Lithuanian (*lietuvių*) or back to English. Your browser remembers the choice.
+
 1. In **Log pain**, tap where it hurts on the body map or choose **Add by name**. Check the suggested region. Left and right refer to your own body.
-2. Rate the spot from **0** (no pain) to **10** (worst possible). You can also record how it felt and what you were doing.
+2. Rate the spot from **0** (no pain) to **10** (worst possible). Choose sensations and any movement or position that brought them on. **Examples** explains how each sensation might feel.
 3. Choose **Same spot** and tap another view to keep the same number and rating. Use **New spot** to rate a different location.
-4. Check the date and time, then choose **Save entry**. Your entry appears in **History**.
+4. Check the date, time and duration, then choose **Save entry**. In **History**, use **Log again** to copy an entry and update the timing and intensity.
 
 Entries stay in this browser and are unencrypted. See the [journal guide](pain-atlas/README.md) for backups and visit reports.
 

@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const E = require('../skills/sinew/assets/engine.js');
 const html = require('node:fs').readFileSync(require('node:path').join(__dirname,'../pain-atlas/index.html'),'utf8');
-const {nodes} = JSON.parse(html.split('<script id="data" type="application/json">')[1].split('</script>')[0]);
+const {nodes,lt} = JSON.parse(html.split('<script id="data" type="application/json">')[1].split('</script>')[0]);
 const entries = Object.values(nodes).filter(n=>n.type==='Region');
 
 function point(region,side,view,score) {
@@ -45,6 +45,33 @@ test('backup preserves episode details, spot order, multiple scores and zero',()
   assert.equal(E.peak(r),8);
   assert.equal(E.timeOK('2025-02-29T12:30'),false);
   assert.equal(E.timeOK('2025-02-28T24:15'),false);
+});
+
+test('duration choices cover weeks to years and preserve old intervals without offering them on new entries',()=>{
+  const old=['1–5 min','5–30 min','30–60 min','1–4 hours','4–12 hours','12–24 hours','Over a day'];
+  for(const unit of ['min','hours','days','weeks','months','years']){
+    assert.ok(E.durations.some(v=>v.includes(unit)));
+  }
+  for(const duration of old)assert.ok(!E.durations.includes(duration));
+  for(const duration of [...E.durations,...old]){
+    const r={...example(),duration};
+    assert.ok(lt[duration]);
+    assert.deepEqual(E.decode(E.encode([r]),nodes),[r]);
+  }
+  assert.throws(()=>E.validate({...example(),duration:'unknown interval'},nodes));
+});
+
+test('sensations, examples and triggers are bilingual and retain canonical values in backups',()=>{
+  for(const q of E.qualities){
+    assert.ok(lt[q] && lt[E.qualityExamples[q]]);
+  }
+  for(const movement of E.activities)assert.ok(lt[movement]);
+  const r={...example(),activities:[...E.activities],triggerOnly:true};
+  r.spots[0].qualities=[...E.qualities];
+  assert.deepEqual(E.decode(E.encode([r]),nodes),[r]);
+  assert.throws(()=>E.validate({...r,triggerOnly:'yes'},nodes));
+  assert.throws(()=>E.validate({...r,activities:['Unexpected']},nodes));
+  assert.ok(!E.validate({...r,activities:[]},nodes).triggerOnly);
 });
 
 test('invalid data rejects the whole import',()=>{

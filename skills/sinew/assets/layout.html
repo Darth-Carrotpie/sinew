@@ -30,6 +30,7 @@
     <form id="form" novalidate>
       <section class="card mapcard" aria-labelledby="mapTitle">
         <div class="row maphead"><h2 id="mapTitle">Body map</h2>
+          <button type="button" class="link" id="editRepeat"><i data-icon="edit"></i>Edit</button>
           <div class="seg" id="mapMode" role="group" aria-label="Map views">
             <button type="button" data-view="both" aria-pressed="true">Pair</button>
             <button type="button" data-view="front">Front</button><button type="button" data-view="back">Back</button>
@@ -51,7 +52,10 @@
         <div id="map" aria-label="Select a location on the body or use Add by name"></div>
         <div class="mapbar"><span id="hint" aria-live="polite">Tap the body to add a spot</span><button type="button" class="link" id="byName"><i data-icon="plus"></i><span id="byNameText">Add by name</span></button></div>
         <div id="caution" class="warning" role="status" hidden></div>
-        <div id="spots"></div>
+        <div class="mapSummary">
+          <div id="spots"></div>
+          <div id="repeatContext" class="small"></div>
+        </div>
       </section>
       <section class="card details" aria-labelledby="detailsTitle">
         <div class="row"><h2 id="detailsTitle">Entry details</h2><button class="link small" id="now" type="button"><i data-icon="clock"></i>Use now</button></div>
@@ -64,16 +68,22 @@
         <div class="row"><h3 id="rateTitle">Pain intensity</h3><span class="subtle small" id="activeSpot">Per spot</span></div>
         <div id="scores" role="group" aria-labelledby="rateTitle"></div>
         <div class="ends"><span>No pain</span><span>Worst possible</span></div>
-        <h3 id="qualityTitle">How did it feel?</h3>
-        <div id="qualities" class="chips" role="group" aria-labelledby="qualityTitle"></div>
-        <div class="divider"></div>
-        <label id="activityTitle">What were you doing?</label>
-        <div id="activities" class="chips" role="group" aria-labelledby="activityTitle"></div>
-        <details id="more"><summary><i data-icon="note"></i>Notes, impact and relief <i data-icon="chevron"></i></summary>
-          <div class="fields"><label>What changed or triggered it?<textarea id="notes" rows="3" maxlength="2000" placeholder="Onset, order of symptoms, injury or exact duration…"></textarea></label>
-          <label>Effect on daily life<input id="impact" maxlength="300" placeholder="Sleep, movement, work…"></label>
-          <label>What helped?<input id="relief" maxlength="300" placeholder="Rest, position, treatment and response…"></label></div>
-        </details>
+        <div id="fullDetails">
+          <div class="row"><h3 id="qualityTitle">How did it feel?</h3><button type="button" id="examples" class="link small">Examples</button></div>
+          <div id="qualities" class="chips" role="group" aria-labelledby="qualityTitle"></div>
+          <div class="divider"></div>
+          <h3 id="activityTitle">What movement or position brought it on?</h3>
+          <div class="chips" role="group" aria-labelledby="activityTitle">
+            <div id="activities"></div>
+            <button type="button" id="moreActivities" aria-expanded="false" aria-controls="activities"></button>
+          </div>
+          <label id="triggerCondition" hidden><input type="checkbox" id="triggerOnly">Pain occurs only then</label>
+          <details id="more"><summary><i data-icon="note"></i>Notes, impact and relief <i data-icon="chevron"></i></summary>
+            <div class="fields"><label>What changed or triggered it?<textarea id="notes" rows="3" maxlength="2000" placeholder="Onset, order of symptoms, injury or exact duration…"></textarea></label>
+            <label>Effect on daily life<input id="impact" maxlength="300" placeholder="Sleep, movement, work…"></label>
+            <label>What helped?<input id="relief" maxlength="300" placeholder="Rest, position, treatment and response…"></label></div>
+          </details>
+        </div>
         <div id="error" class="warning" role="alert" hidden></div>
         <div class="savebar"><button type="button" id="reset" class="quiet">Clear</button><button class="primary" type="submit" id="save"><i data-icon="check"></i><span>Save entry</span></button></div>
         <div class="small lock"><i data-icon="lock"></i><span id="localHint">Stored in this browser on this device</span></div>

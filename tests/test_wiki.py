@@ -59,6 +59,23 @@ class TestBodyWiki(unittest.TestCase):
         self.assertIn("l5 [Spinal root]", run("connect", "lumbar", "foot"))
         self.assertIn("https://", run("show", "l5", "fibular"))
 
+    def test_lithuanian_bundle(self):
+        html = (ROOT / "pain-atlas/index.html").read_text(encoding="utf-8")
+        data = json.loads(html.split('<script id="data" type="application/json">')[1].split("</script>")[0])
+        translations = data["atlasLt"]
+        for chapter in data["chapters"].values():
+            self.assertTrue(translations[chapter["title"]])
+        for node in data["nodes"].values():
+            for text in [node["name"], node["summary"], *node.get("aliases", [])]:
+                self.assertTrue(translations[text])
+        for group in data["safety"]:
+            self.assertTrue(translations[group["title"]])
+            for item in group["items"]:
+                self.assertTrue(translations[item["text"]])
+        for en, lt in data["lt"].items():
+            self.assertTrue(lt)
+            self.assertCountEqual(re.findall(r"\{\d+\}", en), re.findall(r"\{\d+\}", lt), en)
+
     def test_connections_match_pain_atlas_for_every_region_pair(self):
         nodes = atlas.load()[0]["nodes"]
         regions = [key for key, node in nodes.items() if node["type"] == "Region"]

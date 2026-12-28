@@ -1,8 +1,32 @@
 /* Domain and interchange rules. No browser APIs or network requests. */
 const AtlasEngine = (() => {
-  const qualities = ['Aching','Sharp','Burning','Throbbing','Tingling','Numbness','Stiffness','Swelling','Weakness'];
-  const activities = ['At rest','Walking','Sitting','Standing','Exercise','Lifting','Waking up','During sleep','After injury','Other'];
-  const durations = ['Unknown','Under 1 min','1–5 min','5–30 min','30–60 min','1–4 hours','4–12 hours','12–24 hours','Over a day','Ongoing'];
+  const qualityExamples = {
+    Aching:'A dull, lingering hurt, like tired legs after a long walk.',
+    Tension:'A held, clenched feeling, like shoulders that won’t relax.',
+    Pressure:'Like a firm hand pressing steadily on the area.',
+    Heaviness:'Like a weight resting on the area or dragging it down.',
+    Soreness:'Tender or bruised, like muscles the day after a workout.',
+    Stiffness:'Hard to get moving, like a rusty hinge.',
+    Pulling:'Like a cord tugging on one spot as you move.',
+    Cramping:'A sudden tightening, like a muscle knotting up.',
+    Sharp:'A distinct jab, like the point of a needle.',
+    Shooting:'A quick jolt that travels, like an electric shock.',
+    Burning:'Hot or stinging, like a sunburn.',
+    Throbbing:'A beating sensation, like a pulse in the sore spot.',
+    Tingling:'Little prickles, like pins and needles in a foot waking up.',
+    Numbness:'Less feeling than usual, like touching through a thick glove.',
+    Swelling:'Puffy or full, like a finger when a ring feels too tight.',
+    Weakness:'Less strength than usual, like a grip that gives way.'
+  };
+  const qualities = Object.keys(qualityExamples);
+  const extraActivities = ['Sitting','Standing','Standing up','Squatting','Climbing stairs','Rolling over','Exercise',
+    'Waking up','During sleep','After injury','Other'];
+  const activities = ['Turning head left','Turning head right','Looking up','Looking down',
+    'Bending forward','Leaning back','Twisting left','Twisting right','Reaching','Lifting','Walking','At rest',...extraActivities];
+  const durations = ['Unknown','Under 1 min','1–10 min','10–60 min','1–6 hours','6–24 hours',
+    '1–3 days','3–7 days','1–2 weeks','2–4 weeks','1–3 months','3–12 months','1–5 years','Over 5 years','Ongoing'];
+  // An old interval can span several new ones. Never guess which interval to use.
+  const legacyDurations = ['1–5 min','5–30 min','30–60 min','1–4 hours','4–12 hours','12–24 hours','Over a day'];
   const format = 'pain-atlas/2';
   const sides = ['Left','Right','Centre'];
   const central = new Set(['head','face','jaw','neck','chest','thorax','abdomen','lumbar','sacrumarea','pelvis','saddle']);
@@ -42,8 +66,9 @@ const AtlasEngine = (() => {
   }
   function validate(record, nodes) {
     if (!record || typeof record.id !== 'string' || !/^[a-zA-Z0-9-]{8,70}$/.test(record.id) ||
-        !timeOK(record.when) || !durations.includes(record.duration) ||
+        !timeOK(record.when) || !(durations.includes(record.duration) || legacyDurations.includes(record.duration)) ||
         !Array.isArray(record.activities) || !record.activities.every(a=>activities.includes(a)) ||
+        (record.triggerOnly!==undefined && typeof record.triggerOnly!=='boolean') ||
         record.activities.length > activities.length || !limited(record.notes,2000) ||
         !limited(record.impact,300) || !limited(record.relief,300) ||
         !Array.isArray(record.spots) || !record.spots.length || record.spots.length > 40)
@@ -60,7 +85,8 @@ const AtlasEngine = (() => {
       const {region,side,marks,score,detail} = p;
       return {region,side,marks:marks.map(mark),score,detail,qualities:[...new Set(p.qualities)]};
     });
-    return {id,when,duration,activities:[...new Set(record.activities)],impact,relief,notes,spots};
+    return {id,when,duration,activities:[...new Set(record.activities)],
+      ...(record.triggerOnly && record.activities.length ? {triggerOnly:true} : {}),impact,relief,notes,spots};
   }
   function decode(raw,nodes) {
     const data = JSON.parse(raw);
@@ -144,6 +170,6 @@ const AtlasEngine = (() => {
     if (keys.length<2) return [];
     return nodes[keys[0]].links.filter(k=>keys.slice(1).every(id=>nodes[id].links.includes(k)));
   }
-  return {qualities,activities,durations,sides,sideOptions,views,profile,camera,landmark,markOK,single,setMark,removeMark,timeOK,validate,encode,decode,merge,place,locate,select,peak,peakSeries,counts,common};
+  return {qualities,qualityExamples,activities,extraActivities,durations,sides,sideOptions,views,profile,camera,landmark,markOK,single,setMark,removeMark,timeOK,validate,encode,decode,merge,place,locate,select,peak,peakSeries,counts,common};
 })();
 if (typeof module !== 'undefined') module.exports = AtlasEngine;
